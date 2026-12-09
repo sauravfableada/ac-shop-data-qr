@@ -75,8 +75,6 @@
 
         <h2 class="ac-code">{{ $acUnit->ac_code }}</h2>
 
-        <p class="customer-name">{{ $acUnit->customer ? $acUnit->customer->full_name : '' }}</p>
-
         @if($acUnit->brand)
             <p class="ac-details">{{ $acUnit->brand }} {{ $acUnit->model }}</p>
         @endif
