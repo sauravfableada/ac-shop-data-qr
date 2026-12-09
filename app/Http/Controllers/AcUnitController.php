@@ -194,17 +194,17 @@ class AcUnitController extends Controller
     /**
      * Remove the specified ac unit.
      */
-    public function destroy(AcUnit $acUnit)
+    public function destroy(AcUnit $ac_unit)
     {
         $user = request()->user();
         if (!$user->roles()->where('name', 'admin')->exists() && !$user->hasPermission('ac.view_all')) {
-            if ($acUnit->created_by != $user->id && $acUnit->assign_staff != $user->id) {
+            if ($ac_unit->created_by != $user->id && $ac_unit->assign_staff != $user->id) {
                 return $this->error('Unauthorized to delete this AC Unit', 403);
             }
         }
 
-        $acCode = $acUnit->ac_code;
-        $acUnit->delete();
+        $acCode = $ac_unit->ac_code;
+        $ac_unit->delete();
 
         \App\Models\UserLog::create([
             'user_id' => \Illuminate\Support\Facades\Auth::id() ?? 1,
