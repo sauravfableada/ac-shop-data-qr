@@ -550,14 +550,99 @@ window.AcUnitList = {
             }
         }
 
-        window.showToast(`Downloading ${ids.length} QR code(s)...`, 'info');
-        for (let i = 0; i < ids.length; i++) {
-            await window.AcUnitList.downloadQrImage(ids[i]);
-            if (i < ids.length - 1) {
-                await new Promise(r => setTimeout(r, 250));
-            }
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            window.showToast('Please allow popups to download PDF', 'error');
+            return;
         }
-        window.showToast(`Downloaded ${ids.length} QR code(s)`, 'success');
+        printWindow.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing 3-column QR PDF...</p>');
+
+        let codeType = window.appSettings?.code_type || 'qr';
+        try {
+            const settingsRes = await window.api.get('/settings');
+            if (settingsRes.success && settingsRes.data?.code_type) {
+                codeType = settingsRes.data.code_type;
+            }
+        } catch (e) {}
+
+        const logoUrl = window.appSettings?.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+        const cardsHtml = [];
+
+        for (let i = 0; i < ids.length; i++) {
+            try {
+                const res = await window.api.get(`/ac-units/${ids[i]}`);
+                if (!res.success || !res.data?.qr_code?.token) continue;
+                const ac = res.data;
+                const qrImgUrl = codeType === 'barcode'
+                    ? `https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(ac.ac_code)}&includetext&guardwhitespace`
+                    : `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${ac.qr_code.token}`;
+                cardsHtml.push(`
+                    <div class="card">
+                        <img class="logo" src="${logoUrl}" alt="Logo">
+                        <img class="qr" src="${qrImgUrl}" alt="QR Code">
+                    </div>
+                `);
+            } catch (e) {}
+        }
+
+        if (!cardsHtml.length) {
+            printWindow.close();
+            window.showToast('No QR codes found for selected AC Units', 'warning');
+            return;
+        }
+
+        printWindow.document.open();
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>QR Codes PDF</title>
+                <style>
+                    * { margin: 0; padding: 0; box-sizing: border-box; }
+                    body { font-family: 'Segoe UI', sans-serif; background: #fff; padding: 16px; }
+                    .grid {
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: 16px;
+                    }
+                    .card {
+                        border: 1.5px dashed #cbd5e1;
+                        border-radius: 12px;
+                        padding: 16px;
+                        text-align: center;
+                        break-inside: avoid;
+                        page-break-inside: avoid;
+                    }
+                    .card img.logo {
+                        max-height: 36px;
+                        max-width: 140px;
+                        object-fit: contain;
+                        display: block;
+                        margin: 0 auto 12px;
+                    }
+                    .card img.qr {
+                        width: ${codeType === 'barcode' ? '100%' : '150px'};
+                        height: ${codeType === 'barcode' ? '70px' : '150px'};
+                        object-fit: contain;
+                        display: block;
+                        margin: 0 auto;
+                    }
+                    @media print {
+                        body { padding: 8px; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="grid">${cardsHtml.join('')}</div>
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() { window.print(); }, 400);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
     },
 
     downloadQrImage: async (id) => {
