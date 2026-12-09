@@ -602,27 +602,27 @@ window.AcUnitList = {
                     body { font-family: 'Segoe UI', sans-serif; background: #fff; padding: 16px; }
                     .grid {
                         display: grid;
-                        grid-template-columns: repeat(3, 1fr);
-                        gap: 16px;
+                        grid-template-columns: repeat(4, 1fr);
+                        gap: 12px;
                     }
                     .card {
                         border: 1.5px dashed #cbd5e1;
                         border-radius: 12px;
-                        padding: 16px;
+                        padding: 12px;
                         text-align: center;
                         break-inside: avoid;
                         page-break-inside: avoid;
                     }
                     .card img.logo {
-                        max-height: 36px;
-                        max-width: 140px;
+                        max-height: 32px;
+                        max-width: 120px;
                         object-fit: contain;
                         display: block;
-                        margin: 0 auto 12px;
+                        margin: 0 auto 10px;
                     }
                     .card img.qr {
-                        width: ${codeType === 'barcode' ? '100%' : '150px'};
-                        height: ${codeType === 'barcode' ? '70px' : '150px'};
+                        width: ${codeType === 'barcode' ? '100%' : '125px'};
+                        height: ${codeType === 'barcode' ? '60px' : '125px'};
                         object-fit: contain;
                         display: block;
                         margin: 0 auto;
