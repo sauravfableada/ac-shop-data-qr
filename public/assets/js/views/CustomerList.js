@@ -233,7 +233,8 @@ window.CustomerList = {
 
             document.querySelectorAll('.delete-customer-btn').forEach(btn => {
                 btn.addEventListener('click', async (e) => {
-                    const id = e.currentTarget.dataset.id;
+                    const id = btn.dataset.id;
+                    const customerName = btn.dataset.name || 'Customer';
                     const result = await Swal.fire({
                         title: 'Are you sure?',
                         text: "You want to delete this customer?",
@@ -245,7 +246,6 @@ window.CustomerList = {
                     });
 
                     if (result.isConfirmed) {
-                        const customerName = e.currentTarget.dataset.name || 'Customer';
                         const response = await window.api.delete('/customers/' + id);
                         if (response.success) {
                             if (window.addNotification) {
