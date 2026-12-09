@@ -27,6 +27,7 @@ window.AcUnitList = {
             if (response.success) {
                 state.acUnits = response.data.data;
                 window.AcUnitList._acUnits = state.acUnits;
+                window.AcUnitList._filterState = state;
                 state.meta = response.data.meta;
             } else {
                 state.acUnits = [];
@@ -39,11 +40,12 @@ window.AcUnitList = {
             const codeText = codeType === 'barcode' ? 'Barcode' : 'QR';
 
             if (!state.acUnits.length) {
-                return `<tr><td colspan="6" style="padding: 16px; text-align: center; color: var(--text-muted);">No AC Units found</td></tr>`;
+                return `<tr><td colspan="8" style="padding: 16px; text-align: center; color: var(--text-muted);">No AC Units found</td></tr>`;
             }
 
             return state.acUnits.map(ac => `
                 <tr style="border-bottom: 1px solid var(--border-glass);">
+                    <td style="padding: 16px; width: 40px;"><input type="checkbox" class="ac-row-checkbox" value="${ac.id}" style="width: 16px; height: 16px; cursor: pointer;"></td>
                     <td style="padding: 16px; font-size: 14px; font-weight: 600; color: var(--text-main);">${ac.ac_code}</td>
                     <td class="hide-on-mobile" style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.brand || '-'} ${ac.model || ''}</td>
                     <td style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.customer ? ac.customer.full_name : '--'}</td>
@@ -57,7 +59,6 @@ window.AcUnitList = {
                         <div class="desktop-only" style="display: flex; gap: 8px; justify-content: flex-end;">
                             <button onclick="window.router.navigate('/services/add?ac_id=${ac.id}')" title="Add Service" style="background: #0ea5e9; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-plus"></i> Service</button>
                             <button onclick="window.AcUnitList.downloadQrImage(${ac.id})" title="Save ${codeText}" style="background: #8b5cf6; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-download"></i> Save ${codeText}</button>
-                            <button onclick="window.AcUnitList.shareQrWhatsapp(${ac.id})" title="Share WhatsApp" style="background: #25D366; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                             <button onclick="window.AcUnitList.printAcUnit(${ac.id})" title="Print ${codeText}" style="background: #0f172a; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-print"></i> Print</button>
                             <button onclick="window.router.navigate('/ac-units/view/${ac.id}')" title="View" style="background: #3b82f6; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-eye"></i> View</button>
                             <button onclick="window.router.navigate('/ac-units/edit/${ac.id}')" title="Edit" style="background: #f59e0b; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
@@ -94,7 +95,6 @@ window.AcUnitList = {
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; align-items: center;">
                                 <button onclick="window.router.navigate('/services/add?ac_id=${ac.id}')" style="background: #0ea5e9; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Service</button>
                                 <button onclick="window.AcUnitList.downloadQrImage(${ac.id})" style="background: #8b5cf6; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-download" style="margin-right: 4px;"></i> Save ${codeText}</button>
-                                <button onclick="window.AcUnitList.shareQrWhatsapp(${ac.id})" style="background: #25D366; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-brands fa-whatsapp" style="margin-right: 4px;"></i> WhatsApp</button>
                                 <button onclick="window.AcUnitList.printAcUnit(${ac.id})" style="background: #0f172a; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-print" style="margin-right: 4px;"></i> Print</button>
                                 <button onclick="window.router.navigate('/ac-units/view/${ac.id}')" style="background: #3b82f6; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-regular fa-eye" style="margin-right: 4px;"></i> View</button>
                                 <button onclick="window.router.navigate('/ac-units/edit/${ac.id}')" style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-pencil" style="margin-right: 4px;"></i> Edit</button>
@@ -145,7 +145,13 @@ window.AcUnitList = {
                             <h1 style="font-size: 24px; margin-bottom: 4px; color: #0f172a;">AC Units</h1>
                             
                         </div>
-                        <div style="display: flex; gap: 12px;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button id="downloadSelectedQrBtn" onclick="window.AcUnitList.downloadBulkQr('selected')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #8b5cf6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
+                                <i class="fa-solid fa-download"></i> Download Selected QR
+                            </button>
+                            <button id="downloadFilteredQrBtn" onclick="window.AcUnitList.downloadBulkQr('filtered')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #0f172a; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
+                                <i class="fa-solid fa-filter"></i> Download Filtered QR
+                            </button>
                             <button class="hide-on-mobile" onclick="window.router.navigate('/scanner')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                                 <i class="fa-solid ${codeIcon}"></i> Scan ${codeType === 'barcode' ? 'Barcode' : 'QR'}
                             </button>
@@ -202,6 +208,7 @@ window.AcUnitList = {
                             <table style="width: 100%; border-collapse: collapse; text-align: left;">
                                 <thead>
                                     <tr style="border-bottom: 2px solid var(--border-glass); color: var(--text-muted); font-size: 12px; text-transform: uppercase; font-weight: 700;">
+                                        <th style="padding: 12px 16px; width: 40px;"><input type="checkbox" id="selectAllAcCheckbox" title="Select All" style="width: 16px; height: 16px; cursor: pointer;"></th>
                                         <th style="padding: 12px 16px;">Serial No</th>
                                         <th class="hide-on-mobile" style="padding: 12px 16px;">Brand/Model</th>
                                         <th style="padding: 12px 16px;">Customer</th>
@@ -227,6 +234,14 @@ window.AcUnitList = {
         };
 
         const attachEventListeners = () => {
+            const selectAllCb = document.getElementById('selectAllAcCheckbox');
+            if (selectAllCb) {
+                selectAllCb.addEventListener('change', (e) => {
+                    document.querySelectorAll('.ac-row-checkbox').forEach(cb => {
+                        cb.checked = e.target.checked;
+                    });
+                });
+            }
             const searchInput = document.getElementById('searchInput');
             let searchTimeout;
             if (searchInput) {
@@ -501,6 +516,49 @@ window.AcUnitList = {
             if (printWindow) printWindow.close();
             window.showToast('Error generating print view', 'error');
         }
+    },
+
+    downloadBulkQr: async (mode) => {
+        let ids = [];
+        if (mode === 'selected') {
+            ids = Array.from(document.querySelectorAll('.ac-row-checkbox:checked')).map(cb => cb.value);
+            if (!ids.length) {
+                window.showToast('Please select at least one AC Unit', 'warning');
+                return;
+            }
+        } else if (mode === 'filtered') {
+            const st = window.AcUnitList._filterState || {};
+            const params = new URLSearchParams({
+                per_page: 1000,
+                search: st.search || '',
+                ac_code: st.ac_code || '',
+                customer_id: st.customer_id || '',
+                created_by: st.created_by || ''
+            });
+            try {
+                window.showToast('Fetching filtered AC Units...', 'info');
+                const res = await window.api.get(`/ac-units?${params.toString()}`);
+                if (res.success && res.data && Array.isArray(res.data.data)) {
+                    ids = res.data.data.map(ac => ac.id);
+                }
+            } catch (e) {
+                window.showToast('Failed to fetch filtered AC Units', 'error');
+                return;
+            }
+            if (!ids.length) {
+                window.showToast('No AC Units match the current filter', 'warning');
+                return;
+            }
+        }
+
+        window.showToast(`Downloading ${ids.length} QR code(s)...`, 'info');
+        for (let i = 0; i < ids.length; i++) {
+            await window.AcUnitList.downloadQrImage(ids[i]);
+            if (i < ids.length - 1) {
+                await new Promise(r => setTimeout(r, 250));
+            }
+        }
+        window.showToast(`Downloaded ${ids.length} QR code(s)`, 'success');
     },
 
     downloadQrImage: async (id) => {

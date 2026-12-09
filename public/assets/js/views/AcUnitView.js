@@ -156,7 +156,6 @@ window.AcUnitView = {
                         <div style="display: flex; gap: 12px; margin-top: 20px;">
                             <button onclick="window.AcUnitView.printQrImage(${ac.id})" title="Print Image" style="background: #3b82f6; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-solid fa-print" style="margin-right: 6px;"></i> Print</button>
                             <button onclick="window.AcUnitView.downloadQrImage(${ac.id})" title="Save Image" style="background: #8b5cf6; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-solid fa-download" style="margin-right: 6px;"></i> Download Card</button>
-                            <button onclick="window.AcUnitView.shareQrWhatsapp(${ac.id})" title="Share WhatsApp" style="background: #25D366; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-brands fa-whatsapp" style="margin-right: 6px;"></i> Share via WhatsApp</button>
                         </div>
                     `;
                 })()
