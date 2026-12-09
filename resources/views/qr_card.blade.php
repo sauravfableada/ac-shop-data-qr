@@ -63,6 +63,10 @@
 </head>
 <body>
     <div class="qr-card-container">
+        <img src="{{ \App\Models\Setting::get('company_logo', '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png') }}"
+             alt="Logo"
+             style="max-height: 48px; max-width: 180px; object-fit: contain; display: block; margin: 0 auto 16px;">
+
         @if($codeType === 'barcode')
             <img class="code-image-barcode"
                  src="https://bwipjs-api.metafloor.com/?bcid=code128&text={{ urlencode($acUnit->ac_code) }}&includetext&guardwhitespace"
@@ -71,16 +75,6 @@
             <img class="code-image-qr"
                  src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data={{ $token }}"
                  alt="QR Code">
-        @endif
-
-        <h2 class="ac-code">{{ $acUnit->ac_code }}</h2>
-
-        @if($acUnit->brand)
-            <p class="ac-details">{{ $acUnit->brand }} {{ $acUnit->model }}</p>
-        @endif
-
-        @if($codeType !== 'barcode')
-            <p class="qr-token">{{ $token }}</p>
         @endif
     </div>
 </body>

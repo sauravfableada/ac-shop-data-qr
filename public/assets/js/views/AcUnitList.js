@@ -59,6 +59,7 @@ window.AcUnitList = {
                         <div class="desktop-only" style="display: flex; gap: 8px; justify-content: flex-end;">
                             <button onclick="window.router.navigate('/services/add?ac_id=${ac.id}')" title="Add Service" style="background: #0ea5e9; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-plus"></i> Service</button>
                             <button onclick="window.AcUnitList.downloadQrImage(${ac.id})" title="Save ${codeText}" style="background: #8b5cf6; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-download"></i> Save ${codeText}</button>
+                            <button onclick="window.AcUnitList.shareQrWhatsapp(${ac.id})" title="Share WhatsApp" style="background: #25D366; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                             <button onclick="window.AcUnitList.printAcUnit(${ac.id})" title="Print ${codeText}" style="background: #0f172a; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-print"></i> Print</button>
                             <button onclick="window.router.navigate('/ac-units/view/${ac.id}')" title="View" style="background: #3b82f6; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-eye"></i> View</button>
                             <button onclick="window.router.navigate('/ac-units/edit/${ac.id}')" title="Edit" style="background: #f59e0b; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
@@ -95,6 +96,7 @@ window.AcUnitList = {
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; align-items: center;">
                                 <button onclick="window.router.navigate('/services/add?ac_id=${ac.id}')" style="background: #0ea5e9; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Service</button>
                                 <button onclick="window.AcUnitList.downloadQrImage(${ac.id})" style="background: #8b5cf6; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-download" style="margin-right: 4px;"></i> Save ${codeText}</button>
+                                <button onclick="window.AcUnitList.shareQrWhatsapp(${ac.id})" style="background: #25D366; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-brands fa-whatsapp" style="margin-right: 4px;"></i> WhatsApp</button>
                                 <button onclick="window.AcUnitList.printAcUnit(${ac.id})" style="background: #0f172a; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-print" style="margin-right: 4px;"></i> Print</button>
                                 <button onclick="window.router.navigate('/ac-units/view/${ac.id}')" style="background: #3b82f6; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-regular fa-eye" style="margin-right: 4px;"></i> View</button>
                                 <button onclick="window.router.navigate('/ac-units/edit/${ac.id}')" style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-pencil" style="margin-right: 4px;"></i> Edit</button>
@@ -140,12 +142,12 @@ window.AcUnitList = {
 
             const content = `
                 <div class="glass-panel" style="padding: 24px; background: #ffffff;">
-                    <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <h1 style="font-size: 24px; margin-bottom: 4px; color: #0f172a;">AC Units</h1>
                             
                         </div>
-                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                             <button id="downloadSelectedQrBtn" onclick="window.AcUnitList.downloadBulkQr('selected')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #8b5cf6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-download"></i> Download Selected QR
                             </button>
@@ -501,11 +503,8 @@ window.AcUnitList = {
                 </head>
                 <body>
                     <div class="card">
+                        <img src="${window.appSettings?.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png'}" alt="Logo" style="max-height: 48px; max-width: 180px; object-fit: contain; display: block; margin: 0 auto 16px;">
                         <img src="${qrImgUrl}" alt="QR Code">
-                        <div class="ac-code">${ac.ac_code}</div>
-                        ${ac.brand ? `<div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">${ac.brand} ${ac.model || ''}</div>` : ''}
-                        <div style="border-top: 1px solid #e2e8f0; color: #475569; font-size: 11px; font-weight: 600; line-height: 1.4; margin-top: 8px; padding-top: 9px;">Scan this code for AC service history &amp; support</div>
-                        <div class="token">${token}</div>
                     </div>
                     <script>window.onload = function() { window.print(); }<\/script>
                 </body>
@@ -625,20 +624,30 @@ window.AcUnitList = {
             });
             URL.revokeObjectURL(blobUrl);
 
+            // Draw Logo at top
+            try {
+                const logoUrl = window.appSettings?.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+                const logoImg = new Image();
+                logoImg.crossOrigin = 'anonymous';
+                logoImg.src = logoUrl;
+                await new Promise((resolve, reject) => {
+                    logoImg.onload = resolve;
+                    logoImg.onerror = reject;
+                });
+                const maxLogoW = 160;
+                const maxLogoH = 44;
+                const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height, 1);
+                const drawW = logoImg.width * ratio;
+                const drawH = logoImg.height * ratio;
+                ctx.drawImage(logoImg, (340 - drawW) / 2, 24, drawW, drawH);
+            } catch (e) {}
+
             // Draw Code
             if (codeType === 'barcode') {
-                ctx.drawImage(img, 20, 60, 300, 120);
+                ctx.drawImage(img, 20, 90, 300, 120);
             } else {
-                ctx.drawImage(img, 60, 40, 220, 220);
+                ctx.drawImage(img, 60, 84, 220, 220);
             }
-
-            // Draw Texts
-            ctx.textAlign = 'center';
-
-            // AC Code
-            ctx.font = 'bold 22px "Segoe UI", sans-serif';
-            ctx.fillStyle = '#0f172a';
-            ctx.fillText(ac.ac_code, 170, textY, 280);
 
             const dataUrl = canvas.toDataURL('image/png');
             const a = document.createElement('a');
