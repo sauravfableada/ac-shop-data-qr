@@ -146,16 +146,14 @@ window.AcUnitView = {
 
                     return `
                         <div style="background:#fff;width:280px;max-width:100%;border:2px dashed #e2e8f0;border-radius:16px;padding:32px 40px;box-sizing:border-box;text-align:center;font-family:'Segoe UI',sans-serif;">
-                            <img src="${qrImgUrl}" alt="${codeType === 'barcode' ? 'Barcode' : 'QR Code'}" style="display:block;max-width:100%;height:${codeType === 'barcode' ? '80px' : '200px'};object-fit:contain;margin:0 auto 16px;">
-                            <div style="font-size:20px;font-weight:800;letter-spacing:1px;color:#0f172a;margin-bottom:6px;">${ac.ac_code}</div>
-                            ${ac.brand ? `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">${ac.brand} ${ac.model || ''}</div>` : ''}
-                            <div style="border-top:1px solid #e2e8f0;color:#475569;font-size:11px;font-weight:600;line-height:1.4;margin-top:8px;padding-top:9px;">Scan this code for AC service history &amp; support</div>
-                            <div style="font-size:9px;color:#94a3b8;word-break:break-all;margin-top:10px;">${ac.qr_code.token}</div>
+                            <img src="${window.appSettings?.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png'}" alt="Logo" style="display:block;max-height:48px;max-width:180px;object-fit:contain;margin:0 auto 16px;">
+                            <img src="${qrImgUrl}" alt="${codeType === 'barcode' ? 'Barcode' : 'QR Code'}" style="display:block;max-width:100%;height:${codeType === 'barcode' ? '80px' : '200px'};object-fit:contain;margin:0 auto;">
                         </div>
                         
                         <div style="display: flex; gap: 12px; margin-top: 20px;">
                             <button onclick="window.AcUnitView.printQrImage(${ac.id})" title="Print Image" style="background: #3b82f6; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-solid fa-print" style="margin-right: 6px;"></i> Print</button>
                             <button onclick="window.AcUnitView.downloadQrImage(${ac.id})" title="Save Image" style="background: #8b5cf6; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-solid fa-download" style="margin-right: 6px;"></i> Download Card</button>
+                            <button onclick="window.AcUnitView.shareQrWhatsapp(${ac.id})" title="Share WhatsApp" style="background: #25D366; border: none; color: white; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: 0.2s; font-weight: 600;"><i class="fa-brands fa-whatsapp" style="margin-right: 6px;"></i> Share via WhatsApp</button>
                         </div>
                     `;
                 })()
