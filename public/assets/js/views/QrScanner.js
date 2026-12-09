@@ -312,6 +312,7 @@ window.QrScanner = {
                                     <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 3px;">${ac.ac_code}</div>
                                     <div style="font-size: 13px; color: #64748b;">${ac.brand || ''} ${ac.model || ''}${ac.ac_type ? ' • ' + ac.ac_type : ''}</div>
                                     ${ac.customer ? `<div style="font-size: 13px; color: #64748b; margin-top: 3px;"><i class="fa-solid fa-user" style="margin-right: 5px; color: #94a3b8;"></i>${ac.customer.full_name}</div>` : ''}
+                                    ${(ac.customer?.mobile || ac.customer?.whatsapp_no) ? `<div style="font-size: 13px; color: #64748b; margin-top: 3px;"><i class="fa-solid fa-phone" style="margin-right: 5px; color: #94a3b8;"></i>${ac.customer.mobile || ac.customer.whatsapp_no}</div>` : ''}
                                 </div>
                             </div>
                             <div style="flex-shrink: 0; opacity: 0.15; font-size: 52px; color: #10B981;">
