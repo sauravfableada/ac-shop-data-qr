@@ -26,6 +26,7 @@ window.AcUnitList = {
 
             if (response.success) {
                 state.acUnits = response.data.data;
+                window.AcUnitList._acUnits = state.acUnits;
                 state.meta = response.data.meta;
             } else {
                 state.acUnits = [];
@@ -353,7 +354,7 @@ window.AcUnitList = {
     },
 
     deleteUnit: async (id) => {
-        const unit = state.acUnits.find(u => String(u.id) === String(id));
+        const unit = (window.AcUnitList._acUnits || []).find(u => String(u.id) === String(id));
         const acCode = unit ? unit.ac_code : 'AC Unit';
 
         const result = await Swal.fire({
