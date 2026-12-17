@@ -416,7 +416,7 @@ window.AcUnitForm = {
         try {
             const formData = new FormData();
             formData.append('photo', file);
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('auth_token');
             const resp = await fetch('/api/ac-units/extract-details', {
                 method: 'POST',
                 headers: token ? { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } : { 'Accept': 'application/json' },
