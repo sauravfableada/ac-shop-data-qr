@@ -19,9 +19,11 @@ class CustomerController extends Controller
      */
     public function getNextCode()
     {
-        $lastCustomer = Customer::orderBy('id', 'desc')->first();
-        $nextId = $lastCustomer ? $lastCustomer->id + 1 : 1;
-        $code = (string) $nextId;
+        $lastCode = Customer::whereRaw("customer_code REGEXP '^[0-9]+$'")
+            ->orderByRaw('CAST(customer_code AS UNSIGNED) DESC')
+            ->value('customer_code');
+        $nextNumber = $lastCode ? ((int) $lastCode + 1) : 1;
+        $code = (string) $nextNumber;
         return response()->json(['success' => true, 'code' => $code]);
     }
 
