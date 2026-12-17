@@ -150,6 +150,12 @@ window.AcUnitList = {
                             
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button onclick="window.AcUnitList.exportExcel()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <i class="fa-solid fa-file-excel"></i> Excel
+                            </button>
+                            <button onclick="window.AcUnitList.exportPDF()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <i class="fa-solid fa-file-pdf"></i> PDF
+                            </button>
                             <button id="downloadSelectedQrBtn" onclick="window.AcUnitList.downloadBulkQr('selected')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #8b5cf6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-download"></i> Download Selected QR
                             </button>
@@ -542,6 +548,164 @@ window.AcUnitList = {
         } catch (err) {
             if (printWindow) printWindow.close();
             window.showToast('Error generating print view', 'error');
+        }
+    },
+
+    _fetchAllFiltered: async () => {
+        const st = window.AcUnitList._filterState || {};
+        const query = new URLSearchParams({
+            search: st.search || '',
+            per_page: 1000
+        });
+        if (st.filterAcUnitId) query.append('ac_unit_id', st.filterAcUnitId);
+        if (st.filterCustomerId) query.append('customer_id', st.filterCustomerId);
+        if (st.filterStaffId) query.append('created_by', st.filterStaffId);
+        const res = await window.api.get('/ac-units?' + query.toString());
+        return (res.success && res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+    },
+
+    exportExcel: async () => {
+        try {
+            window.showToast('Preparing Excel export...', 'info');
+            const units = await window.AcUnitList._fetchAllFiltered();
+            if (!units.length) {
+                window.showToast('No AC Units to export', 'warning');
+                return;
+            }
+            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [
+                ['Serial No', 'Brand/Model', 'Customer', 'AC Type & Capacity', 'Created By', 'Status'].map(esc).join(',')
+            ];
+            units.forEach(ac => {
+                rows.push([
+                    ac.ac_code || '',
+                    `${ac.brand || ''} ${ac.model || ''}`.trim(),
+                    ac.customer ? ac.customer.full_name : '',
+                    `${ac.ac_type || '-'} · ${ac.capacity || '-'}`,
+                    ac.creator ? ac.creator.name : '',
+                    (ac.status || 'active').toUpperCase()
+                ].map(esc).join(','));
+            });
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AC_Units_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            window.showToast('Excel exported successfully!', 'success');
+        } catch (e) {
+            console.error(e);
+            window.showToast('Failed to export Excel', 'error');
+        }
+    },
+
+    exportPDF: async () => {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            window.showToast('Please allow popups to export PDF', 'error');
+            return;
+        }
+        printWindow.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing PDF...</p>');
+
+        try {
+            const [units, settingsRes] = await Promise.all([
+                window.AcUnitList._fetchAllFiltered(),
+                window.api.get('/settings').catch(() => ({}))
+            ]);
+
+            if (!units.length) {
+                printWindow.close();
+                window.showToast('No AC Units to export', 'warning');
+                return;
+            }
+
+            const s = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data : (window.appSettings || {});
+            const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+            const companyName = s.company_name || 'MAIMOON SALES';
+            const companyAddress = s.address || s.company_address || '';
+            const companyPhone = s.company_number || s.company_phone || '';
+            const companyGst = s.gst || s.company_gst || '';
+            const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const tableRows = units.map((ac, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${ac.ac_code || '--'}</td>
+                    <td>${`${ac.brand || '-'} ${ac.model || ''}`.trim()}</td>
+                    <td>${ac.customer ? ac.customer.full_name : '--'}</td>
+                    <td>${ac.ac_type || '-'} · ${ac.capacity || '-'}</td>
+                    <td>${ac.creator ? ac.creator.name : '--'}</td>
+                    <td>${(ac.status || 'active').toUpperCase()}</td>
+                </tr>
+            `).join('');
+
+            printWindow.document.open();
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>AC Units Report</title>
+                    <style>
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: #fff; padding: 24px; }
+                        .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid #cbd5e1; margin-bottom: 16px; }
+                        .header img.logo { max-height: 54px; max-width: 180px; object-fit: contain; }
+                        .company-info { text-align: right; font-size: 12px; color: #334155; line-height: 1.5; }
+                        .company-info h2 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 2px; text-transform: uppercase; }
+                        .title-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+                        .title-bar h3 { font-size: 15px; font-weight: 700; color: #0f172a; border-left: 3px solid #94a3b8; padding-left: 8px; }
+                        .title-bar span { font-size: 12px; font-weight: 600; color: #334155; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #f59e0b; color: #fff; font-weight: 700; padding: 10px 8px; text-align: left; border: 1px solid #e2e8f0; }
+                        td { padding: 8px; border: 1px solid #e2e8f0; color: #334155; }
+                        tr:nth-child(even) td { background: #f8fafc; }
+                        @media print { body { padding: 10px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <img class="logo" src="${logoUrl}" alt="Logo">
+                        <div class="company-info">
+                            <h2>${companyName}</h2>
+                            ${companyAddress ? `<div>${companyAddress}</div>` : ''}
+                            ${companyPhone ? `<div>PHONE: ${companyPhone}</div>` : ''}
+                            ${companyGst ? `<div>GST: ${companyGst}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="title-bar">
+                        <h3>AC Units</h3>
+                        <span>Report Date: ${reportDate}</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Serial No</th>
+                                <th>Brand/Model</th>
+                                <th>Customer</th>
+                                <th>AC Type & Capacity</th>
+                                <th>Created By</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() { window.print(); }, 400);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        } catch (e) {
+            console.error(e);
+            printWindow.close();
+            window.showToast('Failed to export PDF', 'error');
         }
     },
 
