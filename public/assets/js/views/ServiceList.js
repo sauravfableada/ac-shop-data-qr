@@ -14,6 +14,7 @@ window.ServiceList = {
         };
 
         const fetchServices = async () => {
+            window.ServiceList._filterState = state;
             const query = new URLSearchParams({
                 search: state.search,
                 page: state.page,
@@ -139,7 +140,13 @@ window.ServiceList = {
                         <div>
                             <h1 style="font-size: 24px; margin-bottom: 4px; color: #0f172a;">Service Record</h1>
                         </div>
-                        <div style="display: flex; gap: 12px;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button onclick="window.ServiceList.exportExcel()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <i class="fa-solid fa-file-excel"></i> Excel
+                            </button>
+                            <button onclick="window.ServiceList.exportPDF()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <i class="fa-solid fa-file-pdf"></i> PDF
+                            </button>
                             <button onclick="window.router.navigate('/services/add')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #ff9f43; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-plus"></i> Add Service
                             </button>
@@ -379,6 +386,170 @@ window.ServiceList = {
         await fetchServices();
         renderView();
         attachEventListeners();
+    },
+
+    _fetchAllFiltered: async () => {
+        const st = window.ServiceList._filterState || {};
+        const query = new URLSearchParams({
+            search: st.search || '',
+            per_page: 1000
+        });
+        if (st.filterServiceType) query.append('service_type', st.filterServiceType);
+        if (st.filterCustomerId) query.append('customer_id', st.filterCustomerId);
+        if (st.filterStatus) query.append('status', st.filterStatus);
+        if (st.filterStaffId) query.append('created_by', st.filterStaffId);
+        const res = await window.api.get('/services?' + query.toString());
+        return (res.success && res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+    },
+
+    exportExcel: async () => {
+        try {
+            window.showToast('Preparing Excel export...', 'info');
+            const services = await window.ServiceList._fetchAllFiltered();
+            if (!services.length) {
+                window.showToast('No service records to export', 'warning');
+                return;
+            }
+            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [
+                ['Service #', 'Customer', 'AC Unit', 'Service Type', 'Date', 'Total Amount', 'Status', 'Payment Status'].map(esc).join(',')
+            ];
+            services.forEach(s => {
+                const sDate = s.service_date ? new Date(s.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                rows.push([
+                    s.service_number || ('#' + s.id),
+                    s.customer ? s.customer.full_name : '',
+                    s.ac_unit ? s.ac_unit.ac_code : '',
+                    s.service_type || '',
+                    sDate,
+                    s.total_amount ?? '0.00',
+                    s.status || '',
+                    s.payment_status || ''
+                ].map(esc).join(','));
+            });
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Service_Records_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            window.showToast('Excel exported successfully!', 'success');
+        } catch (e) {
+            console.error(e);
+            window.showToast('Failed to export Excel', 'error');
+        }
+    },
+
+    exportPDF: async () => {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            window.showToast('Please allow popups to export PDF', 'error');
+            return;
+        }
+        printWindow.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing PDF...</p>');
+
+        try {
+            const [services, settingsRes] = await Promise.all([
+                window.ServiceList._fetchAllFiltered(),
+                window.api.get('/settings').catch(() => ({}))
+            ]);
+
+            if (!services.length) {
+                printWindow.close();
+                window.showToast('No service records to export', 'warning');
+                return;
+            }
+
+            const s = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data : (window.appSettings || {});
+            const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+            const companyName = s.company_name || 'MAIMOON SALES';
+            const companyAddress = s.company_address || '';
+            const companyPhone = s.company_phone || '';
+            const companyGst = s.company_gst || '';
+            const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const tableRows = services.map((srv, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${srv.service_number || ('#' + srv.id)}</td>
+                    <td>${srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '--'}</td>
+                    <td>${srv.customer ? srv.customer.full_name : '--'}</td>
+                    <td>${srv.ac_unit ? srv.ac_unit.ac_code : '--'}</td>
+                    <td>${srv.service_type || '--'}</td>
+                    <td>${srv.total_amount ?? '0.00'}</td>
+                    <td>${(srv.status || '--').toUpperCase()}</td>
+                </tr>
+            `).join('');
+
+            printWindow.document.open();
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Service Record Report</title>
+                    <style>
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: #fff; padding: 24px; }
+                        .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid #cbd5e1; margin-bottom: 16px; }
+                        .header img.logo { max-height: 54px; max-width: 180px; object-fit: contain; }
+                        .company-info { text-align: right; font-size: 12px; color: #334155; line-height: 1.5; }
+                        .company-info h2 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 2px; text-transform: uppercase; }
+                        .title-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+                        .title-bar h3 { font-size: 15px; font-weight: 700; color: #0f172a; border-left: 3px solid #94a3b8; padding-left: 8px; }
+                        .title-bar span { font-size: 12px; font-weight: 600; color: #334155; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #f59e0b; color: #fff; font-weight: 700; padding: 10px 8px; text-align: left; border: 1px solid #e2e8f0; }
+                        td { padding: 8px; border: 1px solid #e2e8f0; color: #334155; }
+                        tr:nth-child(even) td { background: #f8fafc; }
+                        @media print { body { padding: 10px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <img class="logo" src="${logoUrl}" alt="Logo">
+                        <div class="company-info">
+                            <h2>${companyName}</h2>
+                            ${companyAddress ? `<div>${companyAddress}</div>` : ''}
+                            ${companyPhone ? `<div>PHONE: ${companyPhone}</div>` : ''}
+                            ${companyGst ? `<div>GST: ${companyGst}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="title-bar">
+                        <h3>Service Record</h3>
+                        <span>Report Date: ${reportDate}</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Service #</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>AC Unit</th>
+                                <th>Service Type</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() { window.print(); }, 400);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        } catch (e) {
+            console.error(e);
+            printWindow.close();
+            window.showToast('Failed to export PDF', 'error');
+        }
     },
 
     toggleMobileRow: (id, btnElement) => {
