@@ -16,7 +16,7 @@ window.AcUnitForm = {
                 window.api.get('/masters?type=ac_type&status=active'),
                 window.api.get('/masters?type=inverter_type&status=active')
             ]);
-            
+
             if (custRes.success) customers = custRes.data?.data || custRes.data || [];
             if (acTypeRes.success) acTypes = acTypeRes.data || [];
             if (invTypeRes.success) inverterTypes = invTypeRes.data || [];
@@ -34,7 +34,7 @@ window.AcUnitForm = {
                 window.showToast("Failed to load AC unit", "error");
             }
         } else {
-            
+
             // Check for customer_id in URL to auto-select
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('customer_id')) {
@@ -61,7 +61,12 @@ window.AcUnitForm = {
                         <h1 style="font-size: 24px; color: #0f172a; margin-bottom: 4px;">${isEdit ? 'Edit AC Unit' : 'Add New AC Unit'}</h1>
                         
                     </div>
-                    <div>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <input type="file" id="acLabelPhoto" accept="image/*" capture="environment" onchange="window.AcUnitForm.handlePhotoUpload(this)" style="display: none;">
+                        <button type="button" onclick="document.getElementById('acLabelPhoto').click()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #ff9f43; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                            <i class="fa-solid fa-camera"></i> <span>Upload Photo</span>
+                        </button>
+                        <span id="acPhotoStatus" style="font-size: 13px; color: #64748b; display: none;"></span>
                         <button onclick="window.history.back()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                             <i class="fa-solid fa-arrow-left"></i> <span class="hide-on-mobile">Back</span>
                         </button>
@@ -88,15 +93,6 @@ window.AcUnitForm = {
                             ${customerOptions}
                         </select>
                         <div id="err_customer_id" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
-                    </div>
-
-                    <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: #f8fafc;">
-                        <label style="font-weight: 600; font-size: 14px; color: #0f172a;"><i class="fa-solid fa-camera" aria-hidden="true" style="color:#ff9f43;margin-right:6px;"></i>Upload / Click AC Photo <span style="font-size: 12px; font-weight: 500; color: #64748b;">(Optional — auto-fills Serial No, Brand &amp; Model)</span></label>
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <input type="file" id="acLabelPhoto" accept="image/*" capture="environment" onchange="window.AcUnitForm.handlePhotoUpload(this)" style="font-size: 13px;">
-                            <span id="acPhotoStatus" style="font-size: 13px; color: #64748b; display: none;"></span>
-                        </div>
-                        <img id="acPhotoPreview" src="" alt="Preview" style="display: none; max-height: 110px; max-width: 200px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 4px;">
                     </div>
 
                     <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
@@ -262,11 +258,11 @@ window.AcUnitForm = {
         let valid = true;
         const custEl = document.getElementById('customerSelect');
         const codeEl = document.getElementById('acCode');
-        
+
         ['customerSelect', 'acCode'].forEach(id => {
             document.getElementById('err_' + (id === 'customerSelect' ? 'customer_id' : 'ac_code')).style.display = 'none';
         });
-        
+
         if (custEl.parentElement.querySelector('.choices')) {
             custEl.parentElement.querySelector('.choices').style.border = '1px solid var(--border-glass)';
         } else {
@@ -350,11 +346,11 @@ window.AcUnitForm = {
                 const custRes = await window.api.get('/customers?per_page=100');
                 if (custRes.success) {
                     const customers = custRes.data?.data || custRes.data || [];
-                    
+
                     if (window.customerChoices) {
                         window.customerChoices.destroy();
                     }
-                    
+
                     select.innerHTML = '<option value="">Select Customer</option>' + customers.map(c =>
                         `<option value="${c.id}">${c.full_name} (${c.mobile})</option>`
                     ).join('');
@@ -362,7 +358,7 @@ window.AcUnitForm = {
                     if (res.data?.id) {
                         select.value = res.data.id;
                     }
-                    
+
                     if (window.Choices) {
                         window.customerChoices = new Choices(select, {
                             searchEnabled: true,
@@ -516,57 +512,57 @@ window.AcUnitForm = {
     },
 
     saveMaster: async () => {
-            const type = document.getElementById('masterNewType').value;
-            const name = document.getElementById('masterNewName').value.trim();
-            const errEl = document.getElementById('err_masterNewName');
-            const btn = document.getElementById('qaSaveMasterBtn');
+        const type = document.getElementById('masterNewType').value;
+        const name = document.getElementById('masterNewName').value.trim();
+        const errEl = document.getElementById('err_masterNewName');
+        const btn = document.getElementById('qaSaveMasterBtn');
 
-            if (!name) {
-                errEl.innerText = "Name is required";
-                errEl.style.display = 'block';
-                return;
-            }
-            errEl.style.display = 'none';
-            btn.disabled = true;
-            btn.innerText = "Saving...";
-
-            try {
-                const res = await window.api.post('/masters', { type, name, status: 'active' });
-                if (res.success) {
-                    window.showToast("Option added successfully", "success");
-                    document.getElementById('addMasterModal').style.display = 'none';
-                    
-                    // Add to dropdown and select it
-                    const selectEl = document.querySelector(`select[name="${type}"]`);
-                    if (selectEl) {
-                        const newOption = new Option(name, name, true, true);
-                        selectEl.add(newOption);
-                    }
-                } else {
-                    if (res.errors && res.errors.name) {
-                        errEl.innerText = res.errors.name[0];
-                        errEl.style.display = 'block';
-                    } else {
-                        window.showToast(res.message || "Error saving option", "error");
-                    }
-                }
-            } catch (e) {
-                window.showToast("An error occurred", "error");
-            }
-            btn.disabled = false;
-            btn.innerText = "Save Option";
-        },
-
-        openMasterModal: (type) => {
-            try {
-                document.getElementById('masterNewType').value = type;
-                document.getElementById('masterNewName').value = '';
-                document.getElementById('err_masterNewName').style.display = 'none';
-                document.getElementById('masterModalTitle').innerText = type === 'ac_type' ? 'Add AC Type' : 'Add Inverter Type';
-                document.getElementById('addMasterModal').style.display = 'flex';
-            } catch (e) {
-                alert("Error in openMasterModal: " + e.message);
-                console.error(e);
-            }
+        if (!name) {
+            errEl.innerText = "Name is required";
+            errEl.style.display = 'block';
+            return;
         }
+        errEl.style.display = 'none';
+        btn.disabled = true;
+        btn.innerText = "Saving...";
+
+        try {
+            const res = await window.api.post('/masters', { type, name, status: 'active' });
+            if (res.success) {
+                window.showToast("Option added successfully", "success");
+                document.getElementById('addMasterModal').style.display = 'none';
+
+                // Add to dropdown and select it
+                const selectEl = document.querySelector(`select[name="${type}"]`);
+                if (selectEl) {
+                    const newOption = new Option(name, name, true, true);
+                    selectEl.add(newOption);
+                }
+            } else {
+                if (res.errors && res.errors.name) {
+                    errEl.innerText = res.errors.name[0];
+                    errEl.style.display = 'block';
+                } else {
+                    window.showToast(res.message || "Error saving option", "error");
+                }
+            }
+        } catch (e) {
+            window.showToast("An error occurred", "error");
+        }
+        btn.disabled = false;
+        btn.innerText = "Save Option";
+    },
+
+    openMasterModal: (type) => {
+        try {
+            document.getElementById('masterNewType').value = type;
+            document.getElementById('masterNewName').value = '';
+            document.getElementById('err_masterNewName').style.display = 'none';
+            document.getElementById('masterModalTitle').innerText = type === 'ac_type' ? 'Add AC Type' : 'Add Inverter Type';
+            document.getElementById('addMasterModal').style.display = 'flex';
+        } catch (e) {
+            alert("Error in openMasterModal: " + e.message);
+            console.error(e);
+        }
+    }
 };
