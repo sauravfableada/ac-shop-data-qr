@@ -7,7 +7,7 @@ window.Reports = {
         startDate: '',
         endDate: '',
         page: 1,
-        perPage: 10
+        perPage: 50
     },
 
     customers: [],
@@ -66,9 +66,8 @@ window.Reports = {
                         <div style="flex: 1 1 140px; min-width: 140px; display: flex; align-items: center; gap: 8px; color: #64748b; font-size: 13px; white-space: nowrap;">
                             Show:
                             <select id="reportPerPage" onchange="window.Reports.applyFilters()" style="padding: 7px 10px; border-radius: 4px; border: 1px solid #d1d5db; background: white; color: #374151; outline: none; font-size: 13px; cursor: pointer;">
-                                <option value="10" selected>10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
+                                <option value="50" selected>50</option>
+                                <option value="1000">All</option>
                                 <option value="100">100</option>
                             </select>
                             per page

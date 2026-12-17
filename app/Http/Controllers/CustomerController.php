@@ -21,7 +21,7 @@ class CustomerController extends Controller
     {
         $lastCustomer = Customer::orderBy('id', 'desc')->first();
         $nextId = $lastCustomer ? $lastCustomer->id + 1 : 1;
-        $code = 'CUST-' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+        $code = 'CUST-' . $nextId;
         return response()->json(['success' => true, 'code' => $code]);
     }
 
