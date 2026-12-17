@@ -284,11 +284,11 @@ window.CustomerForm = {
                                 <input type="number" step="0.01" id="msvParts" value="0.00" oninput="window.CustomerForm.calcServiceTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 8px;">
-                                <label style="font-weight: 500; font-size: 14px; color: #334155;">Copper Pipe Miter</label>
+                                <label style="font-weight: 500; font-size: 14px; color: #334155;">Copper Pipe Foot</label>
                                 <input type="number" step="0.01" id="msvCopperMiter" value="0.00" oninput="window.CustomerForm.calcServiceTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 8px;">
-                                <label style="font-weight: 500; font-size: 14px; color: #334155;">Copper Pipe Miter Price (&#8377;)</label>
+                                <label style="font-weight: 500; font-size: 14px; color: #334155;">Copper Pipe Foot Price (&#8377;)</label>
                                 <input type="number" step="0.01" id="msvCopperMiterPrice" value="0.00" oninput="window.CustomerForm.calcServiceTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 8px;">

@@ -163,11 +163,11 @@ window.ServiceView = {
                                 <span>₹${service.parts_charge || '0.00'}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; font-size: 14px; color: #475569;">
-                                <span>Copper Pipe Miter</span>
+                                <span>Copper Pipe Foot</span>
                                 <span>${service.copper_pipe_charge || '0.00'}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; font-size: 14px; color: #475569;">
-                                <span>Copper Pipe Miter Price</span>
+                                <span>Copper Pipe Foot Price</span>
                                 <span>₹${service.miter_charge || '0.00'}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; font-size: 14px; color: #475569;">
@@ -200,10 +200,10 @@ window.ServiceView = {
                             
                             <div style="background: #f8fafc; border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; text-align: center;">
                                 <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Customer Signature</div>
-                                ${service.customer_signature 
-                                    ? `<img src="${service.customer_signature}" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto; mix-blend-mode: multiply;" />`
-                                    : `<div style="padding: 24px 0; color: #94a3b8; font-style: italic; font-size: 13px;">No signature captured</div>`
-                                }
+                                ${service.customer_signature
+                ? `<img src="${service.customer_signature}" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto; mix-blend-mode: multiply;" />`
+                : `<div style="padding: 24px 0; color: #94a3b8; font-style: italic; font-size: 13px;">No signature captured</div>`
+            }
                             </div>
                         </div>
                     </div>
@@ -231,7 +231,7 @@ window.ServiceView = {
         try {
             const settingsRes = await window.api.get('/settings');
             if (settingsRes.success && settingsRes.data) s = settingsRes.data;
-        } catch (e) {}
+        } catch (e) { }
 
         const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
         const phone = s.company_number || '';
@@ -274,12 +274,19 @@ window.ServiceView = {
                 <div class="slip">
                     <div class="top-hdr">
                         <div class="spacer"></div>
-                        <img class="logo" src="${logoUrl}" alt="Logo">
-                        <div class="phones">${phone ? `(M): ${phone}` : ''}</div>
+                        <div style="text-align:center;">
+                            <img class="logo" src="${logoUrl}" alt="Logo">
+                            <div style="font-size:10px;letter-spacing:0.5px;margin-top:2px;">COOLING AGENT &amp; ELECTRONIC APPLIANCES</div>
+                        </div>
+                        <div class="phones">
+                            <div>(M): 81407 52752</div>
+                            <div>99980 42152</div>
+                            <div>0261-2975252</div>
+                        </div>
                     </div>
                     <div class="sub-hdr">
-                        ${address ? `<div>${address}</div>` : ''}
-                        ${email ? `<div><strong>E-mail :</strong> ${email}</div>` : ''}
+                        <div>2/3857, Relax Apt., Haladiya Sheri, Nr. Mahavir Hospital,</div>
+                        <div>Sagrampura, Surat-395 002. <strong>E-mail :</strong> maimoonsales52@gmail.com</div>
                     </div>
 
                     <div class="row">
@@ -361,7 +368,7 @@ window.ServiceView = {
         });
 
         if (!result.isConfirmed) return;
-        
+
         try {
             const res = await window.api.request(`/services/${id}`, { method: 'DELETE' });
             if (res.success) {
