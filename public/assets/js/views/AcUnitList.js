@@ -1,13 +1,15 @@
 window.AcUnitList = {
     render: async (container) => {
 
+        window.AcUnitList._selectedIds = window.AcUnitList._selectedIds || new Set();
+
         let state = {
             search: '',
             filterAcUnitId: '',
             filterCustomerId: '',
             filterStaffId: '',
             page: 1,
-            perPage: 10,
+            perPage: 50,
             acUnits: [],
             meta: null
         };
@@ -45,7 +47,7 @@ window.AcUnitList = {
 
             return state.acUnits.map(ac => `
                 <tr style="border-bottom: 1px solid var(--border-glass);">
-                    <td style="padding: 16px; width: 40px;"><input type="checkbox" class="ac-row-checkbox" value="${ac.id}" style="width: 16px; height: 16px; cursor: pointer;"></td>
+                    <td style="padding: 16px; width: 40px;"><input type="checkbox" class="ac-row-checkbox" value="${ac.id}" ${window.AcUnitList._selectedIds.has(String(ac.id)) ? 'checked' : ''} style="width: 16px; height: 16px; cursor: pointer;"></td>
                     <td style="padding: 16px; font-size: 14px; font-weight: 600; color: var(--text-main);">${ac.ac_code}</td>
                     <td class="hide-on-mobile" style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.brand || '-'} ${ac.model || ''}</td>
                     <td style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.customer ? ac.customer.full_name : '--'}</td>
@@ -197,9 +199,8 @@ window.AcUnitList = {
                                 <div style="flex: none; display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 14px; white-space: nowrap;">
                                     Show:
                                     <select id="perPageSelect" style="width: auto !important; height: auto !important; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-size: 14px; cursor: pointer;">
-                                        <option value="10" ${state.perPage == 10 ? 'selected' : ''}>10</option>
-                                        <option value="25" ${state.perPage == 25 ? 'selected' : ''}>25</option>
                                         <option value="50" ${state.perPage == 50 ? 'selected' : ''}>50</option>
+                                        <option value="1000" ${state.perPage == 1000 ? 'selected' : ''}>All</option>
                                     </select>
                                     per page
                                 </div>
@@ -235,15 +236,41 @@ window.AcUnitList = {
             container.innerHTML = window.renderLayout(content);
         };
 
+        const syncCheckboxes = () => {
+            const selectAllCb = document.getElementById('selectAllAcCheckbox');
+            const rowCbs = Array.from(document.querySelectorAll('.ac-row-checkbox'));
+            rowCbs.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    if (cb.checked) {
+                        window.AcUnitList._selectedIds.add(String(cb.value));
+                    } else {
+                        window.AcUnitList._selectedIds.delete(String(cb.value));
+                    }
+                    if (selectAllCb) {
+                        selectAllCb.checked = rowCbs.length > 0 && rowCbs.every(c => c.checked);
+                    }
+                });
+            });
+            if (selectAllCb) {
+                selectAllCb.checked = rowCbs.length > 0 && rowCbs.every(c => c.checked);
+            }
+        };
+
         const attachEventListeners = () => {
             const selectAllCb = document.getElementById('selectAllAcCheckbox');
             if (selectAllCb) {
                 selectAllCb.addEventListener('change', (e) => {
                     document.querySelectorAll('.ac-row-checkbox').forEach(cb => {
                         cb.checked = e.target.checked;
+                        if (e.target.checked) {
+                            window.AcUnitList._selectedIds.add(String(cb.value));
+                        } else {
+                            window.AcUnitList._selectedIds.delete(String(cb.value));
+                        }
                     });
                 });
             }
+            syncCheckboxes();
             const searchInput = document.getElementById('searchInput');
             let searchTimeout;
             if (searchInput) {
@@ -360,6 +387,7 @@ window.AcUnitList = {
 
         const updateDOM = () => {
             document.getElementById('acTableBody').innerHTML = renderTable();
+            syncCheckboxes();
             document.getElementById('acPagination').innerHTML = renderPagination();
             // Need to reattach any row-specific event listeners here if not using inline onclick
         };
@@ -520,7 +548,7 @@ window.AcUnitList = {
     downloadBulkQr: async (mode) => {
         let ids = [];
         if (mode === 'selected') {
-            ids = Array.from(document.querySelectorAll('.ac-row-checkbox:checked')).map(cb => cb.value);
+            ids = Array.from(window.AcUnitList._selectedIds || []);
             if (!ids.length) {
                 window.showToast('Please select at least one AC Unit', 'warning');
                 return;
