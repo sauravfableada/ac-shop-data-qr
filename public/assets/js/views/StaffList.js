@@ -310,13 +310,13 @@ window.StaffList = {
 
     _fetchAllFiltered: async () => {
         const st = window.StaffList._filterState || {};
-        const query = new URLSearchParams({
-            search: st.search || '',
-            per_page: 1000
-        });
-        if (st.filterStatus) query.append('status', st.filterStatus);
-        const res = await window.api.get('/staff?' + query.toString());
-        return (res.success && res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+        const res = await window.api.get('/admin/staff');
+        let data = (res.success && Array.isArray(res.data)) ? res.data : [];
+        if (st.search) {
+            const q = st.search.toLowerCase();
+            data = data.filter(u => u.name.toLowerCase().includes(q) || (u.phone && u.phone.includes(q)) || (u.email && u.email.toLowerCase().includes(q)));
+        }
+        return data;
     },
 
     exportExcel: async () => {
@@ -382,9 +382,9 @@ window.StaffList = {
             const s = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data : (window.appSettings || {});
             const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
             const companyName = s.company_name || 'MAIMOON SALES';
-            const companyAddress = s.company_address || '';
-            const companyPhone = s.company_phone || '';
-            const companyGst = s.company_gst || '';
+            const companyAddress = s.address || s.company_address || '';
+            const companyPhone = s.company_number || s.company_phone || '';
+            const companyGst = s.gst || s.company_gst || '';
             const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
             const tableRows = staff.map((st, idx) => {

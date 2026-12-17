@@ -448,9 +448,9 @@ window.CustomerList = {
             const s = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data : (window.appSettings || {});
             const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
             const companyName = s.company_name || 'MAIMOON SALES';
-            const companyAddress = s.company_address || '';
-            const companyPhone = s.company_phone || '';
-            const companyGst = s.company_gst || '';
+            const companyAddress = s.address || s.company_address || '';
+            const companyPhone = s.company_number || s.company_phone || '';
+            const companyGst = s.gst || s.company_gst || '';
             const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
             const tableRows = customers.map((c, idx) => `
