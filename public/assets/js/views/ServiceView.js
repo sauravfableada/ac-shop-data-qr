@@ -52,7 +52,7 @@ window.ServiceView = {
                         <button onclick="window.history.back()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                             <i class="fa-solid fa-arrow-left"></i> <span class="hide-on-mobile">Back</span>
                         </button>
-                        <button onclick="window.print()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                        <button onclick="window.ServiceView.printSlip()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                             <i class="fa-solid fa-print"></i> <span class="hide-on-mobile">Print</span>
                         </button>
                         <button onclick="window.router.navigate('/services/edit/${service.id}')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #f59e0b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
@@ -212,7 +212,141 @@ window.ServiceView = {
             </div>
         `;
 
+        window.ServiceView._currentService = service;
         container.innerHTML = window.renderLayout(content);
+    },
+
+    printSlip: async () => {
+        const srv = window.ServiceView._currentService;
+        if (!srv) return;
+
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            window.showToast('Please allow popups to print', 'error');
+            return;
+        }
+        printWindow.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing Service Slip...</p>');
+
+        let s = window.appSettings || {};
+        try {
+            const settingsRes = await window.api.get('/settings');
+            if (settingsRes.success && settingsRes.data) s = settingsRes.data;
+        } catch (e) {}
+
+        const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+        const phone = s.company_number || '';
+        const address = s.address || '';
+        const email = s.company_email || '';
+        const sDate = srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        const cust = srv.customer || {};
+
+        printWindow.document.open();
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Service Slip - ${srv.service_number || ('#' + srv.id)}</title>
+                <style>
+                    * { margin: 0; padding: 0; box-sizing: border-box; }
+                    body { font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; padding: 16px; font-size: 12px; }
+                    .slip { max-width: 720px; margin: 0 auto; border: 1.5px solid #111; padding: 14px 18px; }
+                    .top-hdr { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; }
+                    .top-hdr .spacer { width: 120px; }
+                    .top-hdr img.logo { max-height: 52px; max-width: 240px; object-fit: contain; display: block; margin: 0 auto; }
+                    .top-hdr .phones { width: 150px; text-align: right; font-size: 11px; line-height: 1.4; }
+                    .sub-hdr { text-align: center; font-size: 11px; border-top: 1px solid #111; border-bottom: 1.5px solid #111; padding: 5px 8px; margin-bottom: 12px; line-height: 1.4; }
+                    .row { display: flex; align-items: flex-end; margin-bottom: 9px; gap: 12px; }
+                    .field { display: flex; align-items: flex-end; flex: 1; }
+                    .lbl { font-weight: 600; white-space: nowrap; margin-right: 6px; }
+                    .line { flex: 1; border-bottom: 1px solid #333; min-height: 16px; padding: 0 4px 1px; }
+                    .fb-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11.5px; }
+                    .fb-table th, .fb-table td { border: 1px solid #111; padding: 5px 8px; text-align: center; }
+                    .fb-table th:first-child, .fb-table td:first-child { text-align: left; font-weight: 600; width: 34%; }
+                    .sig-row { display: flex; align-items: flex-end; margin: 14px 0 10px; }
+                    .sig-img { max-height: 40px; margin-left: 10px; }
+                    .office-divider { border-top: 1.5px dashed #333; margin: 12px 0 8px; text-align: center; }
+                    .office-title { font-weight: 700; font-size: 12px; margin-bottom: 8px; text-align: center; }
+                    .box { display: inline-block; border: 1px solid #111; padding: 2px 12px; margin-left: 6px; font-weight: 600; }
+                    @media print { body { padding: 4px; } }
+                </style>
+            </head>
+            <body>
+                <div class="slip">
+                    <div class="top-hdr">
+                        <div class="spacer"></div>
+                        <img class="logo" src="${logoUrl}" alt="Logo">
+                        <div class="phones">${phone ? `(M): ${phone}` : ''}</div>
+                    </div>
+                    <div class="sub-hdr">
+                        ${address ? `<div>${address}</div>` : ''}
+                        ${email ? `<div><strong>E-mail :</strong> ${email}</div>` : ''}
+                    </div>
+
+                    <div class="row">
+                        <div class="field"><span class="lbl">Date :</span><span class="line">${sDate}</span></div>
+                        <div class="field"><span class="lbl">Complaint No.:</span><span class="line">${srv.service_number || ('#' + srv.id)}</span></div>
+                    </div>
+                    <div class="row"><div class="field"><span class="lbl">Customer Name :</span><span class="line">${cust.full_name || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Address :</span><span class="line">${cust.address || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">City/Area:</span><span class="line"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Mobile Number :</span><span class="line">${cust.mobile || cust.whatsapp_no || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Service Category :</span><span class="line">${srv.service_type || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Customer Complaint :</span><span class="line">${srv.description || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Action Taken by Engineer :</span><span class="line">${srv.notes || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl"></span><span class="line"></span></div></div>
+
+                    <div class="row" style="margin-top:10px;"><div class="field"><span class="lbl">Work Type:</span><span>Service / Repair / Installation</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Payment:</span><span>Chargeable / Free</span><span class="line" style="margin-left:8px;"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span><span class="line"></span></div></div>
+
+                    <table class="fb-table">
+                        <thead>
+                            <tr>
+                                <th>CUSTOMER FEEDBACK</th>
+                                <th>Poor</th>
+                                <th>Fair</th>
+                                <th>Good</th>
+                                <th>V.Good</th>
+                                <th>Excellent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Technician Behavior</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                            <tr><td>Technician Knowledge</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                            <tr><td>Quality of Work</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                            <tr><td>Overall Experience</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="sig-row">
+                        <span class="lbl">Customer's Signature</span>
+                        ${srv.customer_signature ? `<img class="sig-img" src="${srv.customer_signature}" alt="Signature">` : '<span class="line" style="max-width:240px;"></span>'}
+                    </div>
+
+                    <div class="office-divider"></div>
+                    <div class="office-title">FOR OFFICE USE</div>
+                    <div class="row" style="align-items:center;">
+                        <span class="lbl">Payment Collected:</span>
+                        <span class="box">YES</span><span class="box">NO</span>
+                    </div>
+                    <div class="row"><div class="field"><span class="lbl">Payment Mode:</span><span>Cash / Gpay / Cheque</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Actual Amount:</span><span class="line" style="max-width:240px;"></span></div></div>
+                    <div class="row" style="margin-top:12px;">
+                        <div class="field"><span class="lbl">Service Head Signature:</span><span class="line"></span></div>
+                        <div class="field"><span class="lbl">Approved Date:</span><span class="line"></span></div>
+                    </div>
+                </div>
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() { window.print(); }, 400);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
     },
 
     delete: async (id) => {

@@ -270,7 +270,7 @@ class AcUnitController extends Controller
                 $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($groqKey)->post(
                     'https://api.groq.com/openai/v1/chat/completions',
                     [
-                        'model' => 'llama-3.2-11b-vision-preview',
+                        'model' => 'meta-llama/llama-4-scout-17b-16e-instruct',
                         'messages' => [[
                             'role' => 'user',
                             'content' => [
@@ -281,6 +281,10 @@ class AcUnitController extends Controller
                         'max_tokens' => 200
                     ]
                 );
+                if (!$res->successful()) {
+                    $errMsg = data_get($res->json(), 'error.message') ?? 'Groq API error';
+                    return $this->error('AI error: ' . $errMsg, 422);
+                }
                 $rawText = data_get($res->json(), 'choices.0.message.content');
             } else {
                 return $this->error('AI extraction is not configured. Please enter details manually.', 422);
