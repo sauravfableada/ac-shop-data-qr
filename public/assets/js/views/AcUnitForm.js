@@ -90,6 +90,15 @@ window.AcUnitForm = {
                         <div id="err_customer_id" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                     </div>
 
+                    <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 10px; background: #f8fafc;">
+                        <label style="font-weight: 600; font-size: 14px; color: #0f172a;"><i class="fa-solid fa-camera" aria-hidden="true" style="color:#ff9f43;margin-right:6px;"></i>Upload / Click AC Photo <span style="font-size: 12px; font-weight: 500; color: #64748b;">(Optional — auto-fills Serial No, Brand &amp; Model)</span></label>
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <input type="file" id="acLabelPhoto" accept="image/*" capture="environment" onchange="window.AcUnitForm.handlePhotoUpload(this)" style="font-size: 13px;">
+                            <span id="acPhotoStatus" style="font-size: 13px; color: #64748b; display: none;"></span>
+                        </div>
+                        <img id="acPhotoPreview" src="" alt="Preview" style="display: none; max-height: 110px; max-width: 200px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 4px;">
+                    </div>
+
                     <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                         <label style="font-weight: 500; font-size: 14px; color: #334155;"><i class="fa-solid fa-hashtag" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Serial No <span style="color: red;">*</span></label>
                         <input type="text" id="acCode" name="ac_code" value="${ac.ac_code || ''}" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
@@ -389,6 +398,64 @@ window.AcUnitForm = {
         }
         btn.disabled = false;
         btn.innerText = 'Save';
+    },
+
+    handlePhotoUpload: async (input) => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const statusEl = document.getElementById('acPhotoStatus');
+        const previewEl = document.getElementById('acPhotoPreview');
+
+        if (previewEl) {
+            previewEl.src = URL.createObjectURL(file);
+            previewEl.style.display = 'block';
+        }
+        if (statusEl) {
+            statusEl.style.display = 'inline';
+            statusEl.style.color = '#0ea5e9';
+            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>Reading AC details from photo...';
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('photo', file);
+            const token = localStorage.getItem('token');
+            const resp = await fetch('/api/ac-units/extract-details', {
+                method: 'POST',
+                headers: token ? { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } : { 'Accept': 'application/json' },
+                body: formData
+            });
+            const res = await resp.json();
+
+            if (res.success && res.data) {
+                const { ac_code, brand, model } = res.data;
+                const acCodeInput = document.getElementById('acCode');
+                const brandInput = document.querySelector('input[name="brand"]');
+                const modelInput = document.querySelector('input[name="model"]');
+
+                if (ac_code && acCodeInput) acCodeInput.value = ac_code;
+                if (brand && brandInput) brandInput.value = brand;
+                if (model && modelInput) modelInput.value = model;
+
+                if (statusEl) {
+                    statusEl.style.color = '#16a34a';
+                    statusEl.innerHTML = '<i class="fa-solid fa-check" style="margin-right:6px;"></i>Details filled automatically. You can edit if needed.';
+                }
+                if (window.showToast) window.showToast('AC details extracted from photo!', 'success');
+            } else {
+                if (statusEl) {
+                    statusEl.style.color = '#f59e0b';
+                    statusEl.innerText = res.message || 'Could not extract details. Please enter manually.';
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (statusEl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.innerText = 'Failed to process photo. Please enter details manually.';
+            }
+        }
     },
 
     save: async (e, isEdit, id) => {

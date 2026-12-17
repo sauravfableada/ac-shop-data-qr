@@ -215,4 +215,91 @@ class AcUnitController extends Controller
 
         return $this->success(null, 'AC Unit deleted successfully.');
     }
+
+    /**
+     * Extract AC Serial Number, Brand, and Model from an uploaded photo using AI.
+     */
+    public function extractDetails(Request $request)
+    {
+        $request->validate([
+            'photo' => 'required|image|max:10240',
+        ]);
+
+        $file = $request->file('photo');
+        $mimeType = $file->getMimeType() ?: 'image/jpeg';
+        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+
+        $prompt = 'Extract the AC unit Serial Number, Brand, and Model from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model". Use empty string "" if any field is not clearly visible.';
+
+        try {
+            $geminiKey = env('GEMINI_API_KEY');
+            $openaiKey = env('OPENAI_API_KEY');
+            $groqKey = env('GROQ_API_KEY');
+            $rawText = null;
+
+            if ($geminiKey) {
+                $res = \Illuminate\Support\Facades\Http::timeout(30)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$geminiKey}",
+                    [
+                        'contents' => [[
+                            'parts' => [
+                                ['text' => $prompt],
+                                ['inline_data' => ['mime_type' => $mimeType, 'data' => $base64]]
+                            ]
+                        ]]
+                    ]
+                );
+                $rawText = data_get($res->json(), 'candidates.0.content.parts.0.text');
+            } elseif ($openaiKey) {
+                $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($openaiKey)->post(
+                    'https://api.openai.com/v1/chat/completions',
+                    [
+                        'model' => 'gpt-4o-mini',
+                        'messages' => [[
+                            'role' => 'user',
+                            'content' => [
+                                ['type' => 'text', 'text' => $prompt],
+                                ['type' => 'image_url', 'image_url' => ['url' => "data:{$mimeType};base64,{$base64}"]]
+                            ]
+                        ]],
+                        'max_tokens' => 200
+                    ]
+                );
+                $rawText = data_get($res->json(), 'choices.0.message.content');
+            } elseif ($groqKey) {
+                $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($groqKey)->post(
+                    'https://api.groq.com/openai/v1/chat/completions',
+                    [
+                        'model' => 'llama-3.2-11b-vision-preview',
+                        'messages' => [[
+                            'role' => 'user',
+                            'content' => [
+                                ['type' => 'text', 'text' => $prompt],
+                                ['type' => 'image_url', 'image_url' => ['url' => "data:{$mimeType};base64,{$base64}"]]
+                            ]
+                        ]],
+                        'max_tokens' => 200
+                    ]
+                );
+                $rawText = data_get($res->json(), 'choices.0.message.content');
+            } else {
+                return $this->error('AI extraction is not configured. Please enter details manually.', 422);
+            }
+
+            if ($rawText && preg_match('/\{[\s\S]*\}/', $rawText, $m)) {
+                $parsed = json_decode($m[0], true);
+                if (is_array($parsed)) {
+                    return $this->success([
+                        'ac_code' => trim((string) ($parsed['serial_number'] ?? '')),
+                        'brand'   => trim((string) ($parsed['brand'] ?? '')),
+                        'model'   => trim((string) ($parsed['model'] ?? '')),
+                    ], 'Details extracted successfully.');
+                }
+            }
+
+            return $this->error('Could not read details from photo. Please enter manually.', 422);
+        } catch (\Throwable $e) {
+            return $this->error('Failed to process photo: ' . $e->getMessage(), 500);
+        }
+    }
 }
