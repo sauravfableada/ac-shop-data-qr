@@ -233,12 +233,12 @@ window.ServiceForm = {
                             </div>
 
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
-                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Copper Pipe Miter <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Copper Pipe Foot <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <input type="number" step="0.01" min="0" name="copper_pipe_charge" id="copper_pipe_charge" value="${service.copper_pipe_charge || '0.00'}" oninput="if(this.value<0)this.value=0; window.ServiceForm.calculateTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
-                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-tag" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Copper Pipe Miter Price (₹) <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-tag" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Copper Pipe Foot Price (₹) <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <input type="number" step="0.01" min="0" name="miter_charge" id="miter_charge" value="${service.miter_charge || '0.00'}" oninput="if(this.value<0)this.value=0; window.ServiceForm.calculateTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
