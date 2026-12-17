@@ -62,9 +62,13 @@ window.AcUnitForm = {
                         
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                        <input type="file" id="acLabelPhoto" accept="image/*" capture="environment" onchange="window.AcUnitForm.handlePhotoUpload(this)" style="display: none;">
-                        <button type="button" onclick="document.getElementById('acLabelPhoto').click()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #ff9f43; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
-                            <i class="fa-solid fa-camera"></i> <span>Upload Photo</span>
+                        <input type="file" id="acUploadPhoto" accept="image/*" multiple onchange="window.AcUnitForm.handlePhotoUpload(this)" style="display: none;">
+                        <input type="file" id="acTakePhoto" accept="image/*" capture="environment" onchange="window.AcUnitForm.handlePhotoUpload(this)" style="display: none;">
+                        <button type="button" onclick="document.getElementById('acUploadPhoto').click()" style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #ff9f43; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                            <i class="fa-solid fa-images"></i> <span>Upload Image</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('acTakePhoto').click()" style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #0ea5e9; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                            <i class="fa-solid fa-camera"></i> <span>Take Picture</span>
                         </button>
                         <span id="acPhotoStatus" style="font-size: 13px; color: #64748b; display: none;"></span>
                         <button onclick="window.history.back()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
@@ -72,6 +76,7 @@ window.AcUnitForm = {
                         </button>
                     </div>
                 </div>
+                <div id="acImagePreviews" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;"></div>
 
                 <div class="glass-panel" style="background: #ffffff; padding: 32px; border-radius: 12px; margin: 0 auto;">
 
@@ -396,17 +401,39 @@ window.AcUnitForm = {
         btn.innerText = 'Save';
     },
 
+    renderImagePreviews: () => {
+        const container = document.getElementById('acImagePreviews');
+        if (!container) return;
+        const existing = window.AcUnitForm._existingImages || [];
+        const files = window.AcUnitForm._newFiles || [];
+        let html = '';
+        existing.forEach((url, idx) => {
+            html += `<div style="position:relative;width:76px;height:76px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff;">
+                <img src="${url}" style="width:100%;height:100%;object-fit:cover;">
+                <button type="button" onclick="window.AcUnitForm._existingImages.splice(${idx},1);window.AcUnitForm.renderImagePreviews();" style="position:absolute;top:2px;right:2px;background:rgba(239,68,68,0.9);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1;">&times;</button>
+            </div>`;
+        });
+        files.forEach((f, idx) => {
+            const url = URL.createObjectURL(f);
+            html += `<div style="position:relative;width:76px;height:76px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff;">
+                <img src="${url}" style="width:100%;height:100%;object-fit:cover;">
+                <button type="button" onclick="window.AcUnitForm._newFiles.splice(${idx},1);window.AcUnitForm.renderImagePreviews();" style="position:absolute;top:2px;right:2px;background:rgba(239,68,68,0.9);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1;">&times;</button>
+            </div>`;
+        });
+        container.innerHTML = html;
+    },
+
     handlePhotoUpload: async (input) => {
-        const file = input.files && input.files[0];
-        if (!file) return;
+        const files = input.files ? Array.from(input.files) : [];
+        if (!files.length) return;
 
+        window.AcUnitForm._newFiles = window.AcUnitForm._newFiles || [];
+        window.AcUnitForm._newFiles.push(...files);
+        window.AcUnitForm.renderImagePreviews();
+        input.value = '';
+
+        const file = files[0];
         const statusEl = document.getElementById('acPhotoStatus');
-        const previewEl = document.getElementById('acPhotoPreview');
-
-        if (previewEl) {
-            previewEl.src = URL.createObjectURL(file);
-            previewEl.style.display = 'block';
-        }
         if (statusEl) {
             statusEl.style.display = 'inline';
             statusEl.style.color = '#0ea5e9';
@@ -472,9 +499,27 @@ window.AcUnitForm = {
         });
 
         try {
-            const res = isEdit
-                ? await window.api.put(`/ac-units/${id}`, data)
-                : await window.api.post('/ac-units', data);
+            const newFiles = window.AcUnitForm._newFiles || [];
+            const existingImgs = window.AcUnitForm._existingImages || [];
+            let res;
+            if (newFiles.length > 0 || isEdit) {
+                const payload = new FormData();
+                Object.entries(data).forEach(([k, v]) => {
+                    if (v !== null && v !== undefined) payload.append(k, v);
+                });
+                existingImgs.forEach(img => payload.append('existing_images[]', img));
+                newFiles.forEach(f => payload.append('images[]', f));
+                if (isEdit) payload.append('_method', 'PUT');
+                const token = localStorage.getItem('auth_token');
+                const resp = await fetch(isEdit ? `/api/ac-units/${id}` : '/api/ac-units', {
+                    method: 'POST',
+                    headers: token ? { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } : { 'Accept': 'application/json' },
+                    body: payload
+                });
+                res = await resp.json();
+            } else {
+                res = await window.api.post('/ac-units', data);
+            }
 
             if (res.success) {
                 const acCode = document.getElementById('acCode').value || '';

@@ -124,6 +124,7 @@ class AcUnitController extends Controller
         if (!$user->roles()->where('name', 'admin')->exists()) {
             $data['assign_staff'] = $user->id;
         }
+        $data['images'] = $this->saveUploadedImages($request);
 
         $acUnit = AcUnit::create($data);
         
@@ -170,6 +171,10 @@ class AcUnitController extends Controller
         $data['updated_by'] = \Illuminate\Support\Facades\Auth::id();
         
         $oldStaffId = $acUnit->assign_staff;
+        $existingImages = $request->has('existing_images')
+            ? (array) $request->input('existing_images', [])
+            : ($acUnit->images ?? []);
+        $data['images'] = $this->saveUploadedImages($request, $existingImages);
 
         $acUnit->update($data);
 
@@ -214,6 +219,25 @@ class AcUnitController extends Controller
         ]);
 
         return $this->success(null, 'AC Unit deleted successfully.');
+    }
+
+    private function saveUploadedImages(Request $request, array $existing = []): array
+    {
+        $paths = array_values(array_filter($existing, fn($p) => is_string($p) && $p !== ''));
+        if ($request->hasFile('images')) {
+            $dir = public_path('uploads/ac_units');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            foreach ($request->file('images') as $file) {
+                if ($file && $file->isValid()) {
+                    $name = uniqid('ac_', true) . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+                    $file->move($dir, $name);
+                    $paths[] = '/public/uploads/ac_units/' . $name;
+                }
+            }
+        }
+        return $paths;
     }
 
     /**
