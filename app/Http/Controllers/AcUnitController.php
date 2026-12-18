@@ -29,7 +29,12 @@ class AcUnitController extends Controller
             // Never replace a customer assigned by another scan or a concurrent edit.
             if (!$unit->customer_id) {
                 $customer = \App\Models\Customer::firstOrCreate(['mobile' => $data['mobile']], [
-                    'customer_code' => 'CUST-' . Str::uuid(),
+                    'customer_code' => (function () {
+                        $last = \App\Models\Customer::whereRaw("customer_code REGEXP '^[0-9]+$'")
+                            ->orderByRaw('CAST(customer_code AS UNSIGNED) DESC')
+                            ->value('customer_code');
+                        return (string) ($last ? ((int) $last + 1) : 1);
+                    })(),
                     'full_name' => $data['full_name'],
                     'created_by' => $request->user()->id,
                     'updated_by' => $request->user()->id,
