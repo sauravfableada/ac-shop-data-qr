@@ -62,6 +62,7 @@ class UpdateServiceRequest extends FormRequest
             'work_type' => 'nullable|string|max:100',
             'city_area' => 'nullable|string|max:255',
             'engineer_remark' => 'nullable|string',
+            'engineer_signature' => 'nullable|string',
             'tax' => 'nullable|numeric|min:0',
             'total_amount' => 'nullable|numeric|min:0',
             'payment_status' => 'nullable|in:unpaid,partial,paid',

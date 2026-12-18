@@ -205,7 +205,7 @@ window.ServiceForm = {
 
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-clipboard-check" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Diagnosis & Work Done <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                                <textarea name="work_done" rows="3" placeholder="Describe the work performed..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; resize: vertical;">${service.work_done || ''}</textarea>
+                                <textarea name="work_done" rows="3" placeholder="Describe the work performed..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; resize: vertical;">${service.work_performed || service.work_done || ''}</textarea>
                             </div>
                         </div>
 
@@ -276,7 +276,7 @@ window.ServiceForm = {
 
                             <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-calendar-check" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Next Maintenance Date <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                                <input type="date" name="next_maintenance_date" value="${service.next_maintenance_date ? service.next_maintenance_date.split('T')[0] : ''}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                                <input type="date" name="next_maintenance_date" value="${(service.next_service_date || service.next_maintenance_date) ? (service.next_service_date || service.next_maintenance_date).split('T')[0] : ''}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
                             <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
@@ -292,6 +292,16 @@ window.ServiceForm = {
                             <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-comment-dots" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Remark <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <input type="text" name="engineer_remark" value="${service.engineer_remark || ''}" placeholder="Any additional remark..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            </div>
+
+                            <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-signature" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Signature <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                    <button type="button" id="clearEngSigBtn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-eraser"></i> Clear</button>
+                                </div>
+                                <div style="border: 1px solid var(--border-glass); border-radius: 8px; background: #f8fafc; overflow: hidden; touch-action: none; max-width: 420px;">
+                                    <canvas id="engSignaturePad" width="420" height="130" style="width: 100%; touch-action: none; display: block; cursor: crosshair;"></canvas>
+                                </div>
                             </div>
 
                             <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 16px; margin-top: 24px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
@@ -402,6 +412,60 @@ window.ServiceForm = {
         `;
 
         container.innerHTML = window.renderLayout(content);
+
+        // Initialize Engineer Signature Pad
+        const engCanvas = document.getElementById('engSignaturePad');
+        if (engCanvas) {
+            const engCtx = engCanvas.getContext('2d');
+            engCtx.lineWidth = 2;
+            engCtx.lineCap = 'round';
+            engCtx.lineJoin = 'round';
+            engCtx.strokeStyle = '#0f172a';
+            window.engSigEmpty = true;
+            let engDrawing = false, engLastX = 0, engLastY = 0;
+
+            if (service.engineer_signature) {
+                const sigImg = new Image();
+                sigImg.onload = () => {
+                    engCtx.drawImage(sigImg, 0, 0, engCanvas.width, engCanvas.height);
+                    window.engSigEmpty = false;
+                };
+                sigImg.src = service.engineer_signature;
+            }
+
+            const getEngPos = (evt) => {
+                const rect = engCanvas.getBoundingClientRect();
+                const touch = evt.touches ? evt.touches[0] : evt;
+                return {
+                    x: (touch.clientX - rect.left) * (engCanvas.width / rect.width),
+                    y: (touch.clientY - rect.top) * (engCanvas.height / rect.height)
+                };
+            };
+            const startEng = (evt) => { engDrawing = true; const p = getEngPos(evt); engLastX = p.x; engLastY = p.y; };
+            const drawEng = (evt) => {
+                if (!engDrawing) return;
+                evt.preventDefault();
+                const p = getEngPos(evt);
+                engCtx.beginPath(); engCtx.moveTo(engLastX, engLastY); engCtx.lineTo(p.x, p.y); engCtx.stroke();
+                engLastX = p.x; engLastY = p.y; window.engSigEmpty = false;
+            };
+            const stopEng = () => { engDrawing = false; };
+
+            engCanvas.addEventListener('mousedown', startEng);
+            engCanvas.addEventListener('mousemove', drawEng);
+            window.addEventListener('mouseup', stopEng);
+            engCanvas.addEventListener('touchstart', startEng, { passive: false });
+            engCanvas.addEventListener('touchmove', drawEng, { passive: false });
+            window.addEventListener('touchend', stopEng);
+
+            const clearBtn = document.getElementById('clearEngSigBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    engCtx.clearRect(0, 0, engCanvas.width, engCanvas.height);
+                    window.engSigEmpty = true;
+                });
+            }
+        }
 
         setTimeout(() => {
             if (window.Choices) {
@@ -805,6 +869,10 @@ window.ServiceForm = {
 
         data.is_approved = result.value.isApproved ? 1 : 0;
         data.customer_signature = result.value.signature;
+        const engPad = document.getElementById('engSignaturePad');
+        if (engPad && !window.engSigEmpty) {
+            data.engineer_signature = engPad.toDataURL('image/png');
+        }
 
         const btn = form.querySelector('button[type="submit"]');
         if (btn) {
