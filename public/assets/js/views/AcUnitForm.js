@@ -197,36 +197,38 @@ window.AcUnitForm = {
 
             <!-- Customer Modal -->
             <div id="addCustomerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-                <div style="background: #ffffff; padding: 24px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+                <div style="background: #ffffff; padding: 24px; border-radius: 12px; width: 92%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h3 style="margin: 0; font-size: 18px; color: #0f172a;">Quick Add Customer</h3>
                         <button onclick="document.getElementById('addCustomerModal').style.display='none'" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b;">&times;</button>
                     </div>
                     <form id="quickCustomerForm" onsubmit="window.AcUnitForm.saveCustomer(event)" novalidate>
-                        <div style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Customer Code *</label>
-                            <input type="text" id="qcCode" required readonly style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: #f1f5f9; color: var(--text-main); outline: none; cursor: not-allowed;">
-                            <div id="err_qcCode" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Full Name *</label>
-                            <input type="text" id="qcName" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
-                            <div id="err_qcName" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Mobile *</label>
-                            <input type="text" id="qcMobile" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
-                            <div id="err_qcMobile" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Full Address *</label>
-                            <input type="text" id="qcAddress" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
-                            <div id="err_qcAddress" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
-                        </div>
-                        <div style="margin-bottom: 24px;">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">City / Area *</label>
-                            <input type="text" id="qcCityArea" required placeholder="e.g. Sagrampura, Surat" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
-                            <div id="err_qcCityArea" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Customer Code *</label>
+                                <input type="text" id="qcCode" required readonly style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: #f1f5f9; color: var(--text-main); outline: none; cursor: not-allowed;">
+                                <div id="err_qcCode" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Full Name *</label>
+                                <input type="text" id="qcName" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                                <div id="err_qcName" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Mobile *</label>
+                                <input type="text" id="qcMobile" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                                <div id="err_qcMobile" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">City / Area *</label>
+                                <input type="text" id="qcCityArea" required placeholder="e.g. Sagrampura, Surat" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                                <div id="err_qcCityArea" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Full Address *</label>
+                                <input type="text" id="qcAddress" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                                <div id="err_qcAddress" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                            </div>
                         </div>
                         <div style="display: flex; justify-content: flex-end; gap: 12px;">
                             <button type="button" onclick="document.getElementById('addCustomerModal').style.display='none'" style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; cursor: pointer; color: var(--text-main); font-weight: 600;">Cancel</button>

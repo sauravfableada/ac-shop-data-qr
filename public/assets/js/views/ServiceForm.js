@@ -265,7 +265,7 @@ window.ServiceForm = {
                                 </select>
                             </div>
 
-                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-credit-card" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Payment Type <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <select name="payment_method" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="">Pending</option>
@@ -274,12 +274,12 @@ window.ServiceForm = {
                                 </select>
                             </div>
 
-                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-calendar-check" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Next Maintenance Date <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <input type="date" name="next_maintenance_date" value="${(service.next_service_date || service.next_maintenance_date) ? (service.next_service_date || service.next_maintenance_date).split('T')[0] : ''}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
-                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Work Type <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <select name="work_type" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="">Select Work Type</option>
@@ -289,7 +289,7 @@ window.ServiceForm = {
                                 </select>
                             </div>
 
-                            <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-comment-dots" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Remark <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
                                 <input type="text" name="engineer_remark" value="${service.engineer_remark || ''}" placeholder="Any additional remark..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
