@@ -267,7 +267,7 @@ window.ServiceView = {
                     .office-divider { border-top: 1.5px dashed #333; margin: 12px 0 8px; text-align: center; }
                     .office-title { font-weight: 700; font-size: 12px; margin-bottom: 8px; text-align: center; }
                     .box { display: inline-block; border: 1px solid #111; padding: 2px 12px; margin-left: 6px; font-weight: 600; }
-                    @media print { body { padding: 4px; } }
+                    @media print { body { padding: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
                 </style>
             </head>
             <body>
@@ -338,8 +338,17 @@ window.ServiceView = {
                                 ['quality', 'Quality of Work'],
                                 ['overall', 'Overall Experience']
                             ].map(([key, label]) => {
-                                const val = srv.customer_feedback ? String(srv.customer_feedback[key] || '') : '';
-                                return `<tr><td>${label}</td>${[1, 2, 3, 4, 5].map(n => `<td style="${val === String(n) ? 'background:#111;color:#fff;font-weight:700;' : ''}">${n}</td>`).join('')}</tr>`;
+                                let fb = {};
+                                try { fb = typeof srv.customer_feedback === 'string' ? JSON.parse(srv.customer_feedback) : (srv.customer_feedback || {}); } catch (e) {}
+                                const val = fb ? String(fb[key] || '') : '';
+                                const ratingColors = {
+                                    '1': 'color:#dc2626;font-weight:800;font-size:15px;',
+                                    '2': 'color:#ea580c;font-weight:800;font-size:15px;',
+                                    '3': 'color:#eab308;font-weight:800;font-size:15px;',
+                                    '4': 'color:#2563eb;font-weight:800;font-size:15px;',
+                                    '5': 'color:#16a34a;font-weight:800;font-size:15px;'
+                                };
+                                return `<tr><td>${label}</td>${[1, 2, 3, 4, 5].map(n => `<td style="${val === String(n) ? (ratingColors[String(n)] || '') : 'color:#cbd5e1;'}">${n}</td>`).join('')}</tr>`;
                             }).join('')}
                         </tbody>
                     </table>
@@ -353,7 +362,7 @@ window.ServiceView = {
                     <div class="office-title">FOR OFFICE USE</div>
                     <div class="row" style="align-items:center;">
                         <span class="lbl">Payment Collected:</span>
-                        <span class="box" style="${srv.payment_status === 'paid' ? 'background:#111;color:#fff;' : ''}">YES</span><span class="box" style="${srv.payment_status !== 'paid' ? 'background:#111;color:#fff;' : ''}">NO</span>
+                        <span class="box" style="${srv.payment_status === 'paid' ? 'color:#16a34a;border:2px solid #16a34a;font-weight:800;' : ''}">YES</span><span class="box" style="${srv.payment_status !== 'paid' ? 'color:#dc2626;border:2px solid #dc2626;font-weight:800;' : ''}">NO</span>
                     </div>
                     <div class="row"><div class="field"><span class="lbl">Payment Mode:</span><span class="line">${srv.payment_method || (srv.payment_type && srv.payment_type !== 'pending' ? srv.payment_type : '') || 'Cash / Gpay / Cheque'}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Actual Amount:</span><span class="line" style="max-width:240px;">${srv.payment_status === 'paid' ? (srv.total_amount ?? '') : ''}</span></div></div>
