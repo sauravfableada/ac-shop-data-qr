@@ -550,8 +550,12 @@ window.ServiceForm = {
             <h3 style="margin-bottom:18px;">Add Customer</h3>
             <label for="acQuickCustomerName">Customer Name</label>
             <input id="acQuickCustomerName" name="full_name" required maxlength="255" autocomplete="name" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #e2e8f0;border-radius:8px;">
-            <label for="acQuickCustomerPhone">Phone Number</label>
+            <label for="acQuickCustomerPhone">Phone Number *</label>
             <input id="acQuickCustomerPhone" name="mobile" type="tel" required maxlength="20" autocomplete="tel" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #e2e8f0;border-radius:8px;">
+            <label for="acQuickCustomerAddress">Full Address *</label>
+            <input id="acQuickCustomerAddress" name="address" required style="display:block;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #e2e8f0;border-radius:8px;">
+            <label for="acQuickCustomerCityArea">City / Area *</label>
+            <input id="acQuickCustomerCityArea" name="city_area" required placeholder="e.g. Sagrampura, Surat" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #e2e8f0;border-radius:8px;">
             <p role="alert" style="font-size:13px;color:#ef4444;margin-bottom:12px;"></p>
             <div style="display:flex;justify-content:flex-end;gap:10px;">
                 <button type="button" style="padding:10px 16px;border:1px solid #e2e8f0;border-radius:8px;background:white;">Cancel</button>
@@ -570,14 +574,16 @@ window.ServiceForm = {
             const error = form.querySelector('[role="alert"]');
             const full_name = form.elements.full_name.value.trim();
             const mobile = form.elements.mobile.value.trim();
-            if (!full_name || !mobile) { error.textContent = 'Enter customer name and phone number.'; return; }
+            const address = form.elements.address.value.trim();
+            const city_area = form.elements.city_area.value.trim();
+            if (!full_name || !mobile || !address || !city_area) { error.textContent = 'Enter customer name, phone number, address, and city/area.'; return; }
             saving = true;
             error.textContent = '';
             form.querySelectorAll('button').forEach(button => button.disabled = true);
             try {
                 const code = await window.api.get('/customers/next-code');
                 if (!code.success || !code.code) throw new Error('Could not prepare customer. Please try again.');
-                const response = await window.api.post('/customers', {full_name, mobile, customer_code:code.code});
+                const response = await window.api.post('/customers', {full_name, mobile, address, city_area, customer_code:code.code});
                 if (!response.success) {
                     error.textContent = Object.values(response.errors || {}).flat().join(' ') || response.message || 'Could not save customer.';
                     return;
