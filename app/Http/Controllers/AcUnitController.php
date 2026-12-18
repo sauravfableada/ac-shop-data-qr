@@ -250,95 +250,156 @@ class AcUnitController extends Controller
      */
     public function extractDetails(Request $request)
     {
-        $request->validate([
-            'photo' => 'required|image|max:10240',
-        ]);
+        $files = [];
+        if ($request->hasFile('photos')) {
+            $request->validate(['photos' => 'required|array|min:1', 'photos.*' => 'image|max:10240']);
+            $files = $request->file('photos');
+        } else {
+            $request->validate(['photo' => 'required|image|max:10240']);
+            $files = [$request->file('photo')];
+        }
 
-        $file = $request->file('photo');
-        $mimeType = $file->getMimeType() ?: 'image/jpeg';
-        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+        $imagesData = [];
+        foreach ($files as $file) {
+            if ($file && $file->isValid()) {
+                $imagesData[] = [
+                    'mime'   => $file->getMimeType() ?: 'image/jpeg',
+                    'base64' => base64_encode(file_get_contents($file->getRealPath())),
+                ];
+            }
+        }
 
-        $prompt = 'Extract the AC unit Serial Number, Brand, Model, Capacity (e.g. 1.5 Ton), AC Type (e.g. Split, Window, Cassette, Ductable, VRV), and Inverter Type (e.g. Inverter, Non-Inverter) from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model", "capacity", "ac_type", "inverter_type". Use empty string "" if any field is not clearly visible.';
+        $prompt = 'Analyze all provided AC unit images together (nameplates, stickers, barcodes). Extract: "serial_number", "brand", "model", "capacity" (e.g. "1.5 Ton"), "ac_type" (e.g. "Split", "Window", "Cassette", "Ductable", "VRV"), "inverter_type" (e.g. "Inverter", "Non-Inverter"), "star_rating", "refrigerant_type", "cooling_capacity", "power_consumption", "voltage", "manufacturing_date", "confidence" ("high"|"medium"|"low"), and "conflicts" (array of field names if different images show conflicting values, otherwise []). NEVER fabricate or guess serial_number or model; use "" if not clearly visible. Return ONLY valid JSON.';
 
         try {
             $geminiKey = env('GEMINI_API_KEY');
             $openaiKey = env('OPENAI_API_KEY');
             $groqKey = env('GROQ_API_KEY');
+            $mistralKey = env('MISTRAL_API_KEY');
             $rawText = null;
+            $errors = [];
 
-            if ($geminiKey) {
-                $res = \Illuminate\Support\Facades\Http::timeout(30)->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$geminiKey}",
-                    [
-                        'contents' => [[
-                            'parts' => [
-                                ['text' => $prompt],
-                                ['inline_data' => ['mime_type' => $mimeType, 'data' => $base64]]
-                            ]
-                        ]]
-                    ]
-                );
-                $rawText = data_get($res->json(), 'candidates.0.content.parts.0.text');
-            } elseif ($openaiKey) {
-                $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($openaiKey)->post(
+            if (!$geminiKey && !$openaiKey && !$groqKey && !$mistralKey) {
+                return $this->error('AI extraction is not configured. Please enter details manually.', 422);
+            }
+
+            if ($geminiKey && !$rawText) {
+                $parts = [['text' => $prompt]];
+                foreach ($imagesData as $img) {
+                    $parts[] = ['inline_data' => ['mime_type' => $img['mime'], 'data' => $img['base64']]];
+                }
+                foreach (['gemini-3.5-flash-lite', 'gemini-3.8-flash'] as $gModel) {
+                    try {
+                        $res = \Illuminate\Support\Facades\Http::timeout(15)
+                            ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+                            ->post(
+                                "https://generativelanguage.googleapis.com/v1beta/models/{$gModel}:generateContent?key={$geminiKey}",
+                                ['contents' => [['parts' => $parts]]]
+                            );
+                        if ($res->successful()) {
+                            $rawText = data_get($res->json(), 'candidates.0.content.parts.0.text');
+                            if ($rawText) break;
+                        } else {
+                            $errors[] = "Gemini ({$gModel}): " . (data_get($res->json(), 'error.message') ?? $res->status());
+                        }
+                    } catch (\Throwable $e) {
+                        $errors[] = "Gemini ({$gModel}): " . $e->getMessage();
+                    }
+                }
+            }
+
+            if ($openaiKey && !$rawText) {
+                $content = [['type' => 'text', 'text' => $prompt]];
+                foreach ($imagesData as $img) {
+                    $content[] = ['type' => 'image_url', 'image_url' => ['url' => "data:{$img['mime']};base64,{$img['base64']}"]];
+                }
+                $res = \Illuminate\Support\Facades\Http::timeout(45)->withToken($openaiKey)->post(
                     'https://api.openai.com/v1/chat/completions',
                     [
                         'model' => 'gpt-4o-mini',
-                        'messages' => [[
-                            'role' => 'user',
-                            'content' => [
-                                ['type' => 'text', 'text' => $prompt],
-                                ['type' => 'image_url', 'image_url' => ['url' => "data:{$mimeType};base64,{$base64}"]]
-                            ]
-                        ]],
-                        'max_tokens' => 200
+                        'messages' => [['role' => 'user', 'content' => $content]],
+                        'max_tokens' => 450
                     ]
                 );
-                $rawText = data_get($res->json(), 'choices.0.message.content');
-            } elseif ($groqKey) {
+                if ($res->successful()) {
+                    $rawText = data_get($res->json(), 'choices.0.message.content');
+                } else {
+                    $errors[] = 'OpenAI: ' . (data_get($res->json(), 'error.message') ?? $res->status());
+                }
+            }
+
+            if ($groqKey && !$rawText) {
                 $modelsRes = \Illuminate\Support\Facades\Http::timeout(15)->withToken($groqKey)->get('https://api.groq.com/openai/v1/models');
                 $modelIds = collect(data_get($modelsRes->json(), 'data', []))->pluck('id');
                 $groqModel = $modelIds->first(fn($id) => str_contains($id, 'llama-4') || str_contains($id, 'vision') || str_contains($id, 'maverick') || str_contains($id, 'scout'));
 
-                if (!$groqModel) {
-                    return $this->error('No vision model available on this Groq API key. Available: ' . $modelIds->take(5)->implode(', '), 422);
+                if ($groqModel) {
+                    $content = [['type' => 'text', 'text' => $prompt]];
+                    foreach ($imagesData as $img) {
+                        $content[] = ['type' => 'image_url', 'image_url' => ['url' => "data:{$img['mime']};base64,{$img['base64']}"]];
+                    }
+                    $res = \Illuminate\Support\Facades\Http::timeout(45)->withToken($groqKey)->post(
+                        'https://api.groq.com/openai/v1/chat/completions',
+                        [
+                            'model' => $groqModel,
+                            'messages' => [['role' => 'user', 'content' => $content]],
+                            'max_tokens' => 450
+                        ]
+                    );
+                    if ($res->successful()) {
+                        $rawText = data_get($res->json(), 'choices.0.message.content');
+                    } else {
+                        $errors[] = 'Groq: ' . (data_get($res->json(), 'error.message') ?? $res->status());
+                    }
+                } else {
+                    $errors[] = 'Groq: No vision model available';
                 }
+            }
 
-                $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($groqKey)->post(
-                    'https://api.groq.com/openai/v1/chat/completions',
+            if ($mistralKey && !$rawText) {
+                $content = [['type' => 'text', 'text' => $prompt]];
+                foreach ($imagesData as $img) {
+                    $content[] = ['type' => 'image_url', 'image_url' => ['url' => "data:{$img['mime']};base64,{$img['base64']}"]];
+                }
+                $res = \Illuminate\Support\Facades\Http::timeout(45)->withToken($mistralKey)->post(
+                    'https://api.mistral.ai/v1/chat/completions',
                     [
-                        'model' => $groqModel,
-                        'messages' => [[
-                            'role' => 'user',
-                            'content' => [
-                                ['type' => 'text', 'text' => $prompt],
-                                ['type' => 'image_url', 'image_url' => ['url' => "data:{$mimeType};base64,{$base64}"]]
-                            ]
-                        ]],
-                        'max_tokens' => 200
+                        'model' => 'pixtral-12b-2409',
+                        'messages' => [['role' => 'user', 'content' => $content]],
+                        'max_tokens' => 450
                     ]
                 );
-                if (!$res->successful()) {
-                    $errMsg = data_get($res->json(), 'error.message') ?? 'Groq API error';
-                    return $this->error('AI error: ' . $errMsg, 422);
+                if ($res->successful()) {
+                    $rawText = data_get($res->json(), 'choices.0.message.content');
+                } else {
+                    $errors[] = 'Mistral: ' . (data_get($res->json(), 'error.message') ?? $res->status());
                 }
-                $rawText = data_get($res->json(), 'choices.0.message.content');
-            } else {
-                return $this->error('AI extraction is not configured. Please enter details manually.', 422);
             }
 
             if ($rawText && preg_match('/\{[\s\S]*\}/', $rawText, $m)) {
                 $parsed = json_decode($m[0], true);
                 if (is_array($parsed)) {
                     return $this->success([
-                        'ac_code'       => trim((string) ($parsed['serial_number'] ?? '')),
-                        'brand'         => trim((string) ($parsed['brand'] ?? '')),
-                        'model'         => trim((string) ($parsed['model'] ?? '')),
-                        'capacity'      => trim((string) ($parsed['capacity'] ?? '')),
-                        'ac_type'       => trim((string) ($parsed['ac_type'] ?? '')),
-                        'inverter_type' => trim((string) ($parsed['inverter_type'] ?? '')),
-                    ], 'Details extracted successfully.');
+                        'ac_code'            => trim((string) ($parsed['serial_number'] ?? '')),
+                        'brand'              => trim((string) ($parsed['brand'] ?? '')),
+                        'model'              => trim((string) ($parsed['model'] ?? '')),
+                        'capacity'           => trim((string) ($parsed['capacity'] ?? '')),
+                        'ac_type'            => trim((string) ($parsed['ac_type'] ?? '')),
+                        'inverter_type'      => trim((string) ($parsed['inverter_type'] ?? '')),
+                        'star_rating'        => trim((string) ($parsed['star_rating'] ?? '')),
+                        'refrigerant_type'   => trim((string) ($parsed['refrigerant_type'] ?? '')),
+                        'cooling_capacity'   => trim((string) ($parsed['cooling_capacity'] ?? '')),
+                        'power_consumption'  => trim((string) ($parsed['power_consumption'] ?? '')),
+                        'voltage'            => trim((string) ($parsed['voltage'] ?? '')),
+                        'manufacturing_date' => trim((string) ($parsed['manufacturing_date'] ?? '')),
+                        'confidence'         => trim((string) ($parsed['confidence'] ?? 'medium')),
+                        'conflicts'          => is_array($parsed['conflicts'] ?? null) ? $parsed['conflicts'] : [],
+                    ], 'AC details successfully extracted. Please review the information before saving.');
                 }
+            }
+
+            if (!$rawText && !empty($errors)) {
+                return $this->error('AI error: ' . implode(' | ', $errors), 422);
             }
 
             return $this->error('Could not read details from photo. Please enter manually.', 422);

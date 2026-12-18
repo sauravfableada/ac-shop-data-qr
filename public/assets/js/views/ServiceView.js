@@ -303,9 +303,9 @@ window.ServiceView = {
                     <div class="row"><div class="field"><span class="lbl"></span><span class="line"></span></div></div>
 
                     <div class="row" style="margin-top:10px;"><div class="field"><span class="lbl">Work Type:</span><span>Service / Repair / Installation</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Payment:</span><span>Chargeable / Free</span><span class="line" style="margin-left:8px;"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Payment:</span><span class="line">${Number(srv.total_amount || 0) > 0 ? 'Chargeable' : 'Free'}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line">${srv.notes || ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span><span class="line"></span></div></div>
 
                     <table class="fb-table">
@@ -336,10 +336,10 @@ window.ServiceView = {
                     <div class="office-title">FOR OFFICE USE</div>
                     <div class="row" style="align-items:center;">
                         <span class="lbl">Payment Collected:</span>
-                        <span class="box">YES</span><span class="box">NO</span>
+                        <span class="box" style="${srv.payment_status === 'paid' ? 'background:#111;color:#fff;' : ''}">YES</span><span class="box" style="${srv.payment_status !== 'paid' ? 'background:#111;color:#fff;' : ''}">NO</span>
                     </div>
-                    <div class="row"><div class="field"><span class="lbl">Payment Mode:</span><span>Cash / Gpay / Cheque</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Actual Amount:</span><span class="line" style="max-width:240px;"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Payment Mode:</span><span class="line">${srv.payment_type && srv.payment_type !== 'pending' ? srv.payment_type : 'Cash / Gpay / Cheque'}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Actual Amount:</span><span class="line" style="max-width:240px;">${srv.payment_status === 'paid' ? (srv.total_amount ?? '') : ''}</span></div></div>
                     <div class="row" style="margin-top:12px;">
                         <div class="field"><span class="lbl">Service Head Signature:</span><span class="line"></span></div>
                         <div class="field"><span class="lbl">Approved Date:</span><span class="line"></span></div>

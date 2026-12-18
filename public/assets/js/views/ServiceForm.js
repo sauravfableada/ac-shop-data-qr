@@ -269,6 +269,26 @@ window.ServiceForm = {
                                 <input type="date" name="next_maintenance_date" value="${service.next_maintenance_date ? service.next_maintenance_date.split('T')[0] : ''}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
+                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Work Type <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <select name="work_type" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                                    <option value="">Select Work Type</option>
+                                    <option value="Service" ${service.work_type === 'Service' ? 'selected' : ''}>Service</option>
+                                    <option value="Repair" ${service.work_type === 'Repair' ? 'selected' : ''}>Repair</option>
+                                    <option value="Installation" ${service.work_type === 'Installation' ? 'selected' : ''}>Installation</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-location-dot" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>City / Area <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <input type="text" name="city_area" value="${service.city_area || ''}" placeholder="e.g. Sagrampura, Surat" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            </div>
+
+                            <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-comment-dots" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Remark <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <input type="text" name="engineer_remark" value="${service.engineer_remark || ''}" placeholder="Any additional remark..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            </div>
+
                             <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 16px; margin-top: 24px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
                                 <button type="button" onclick="window.history.back()" class="hide-on-mobile" style="padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
                                 <button type="button" onclick="window.ServiceForm.prevStep()" class="hide-on-desktop" style="padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600;"><i class="fa-solid fa-arrow-left"></i> Previous</button>
