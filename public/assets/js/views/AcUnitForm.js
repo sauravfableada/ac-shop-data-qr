@@ -70,13 +70,16 @@ window.AcUnitForm = {
                         <button type="button" onclick="document.getElementById('acTakePhoto').click()" style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #0ea5e9; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                             <i class="fa-solid fa-camera"></i> <span>Take Picture</span>
                         </button>
-                        <span id="acPhotoStatus" style="font-size: 13px; color: #64748b; display: none;"></span>
+                        <button type="button" id="scanAcDetailsBtn" onclick="window.AcUnitForm.scanAcDetails()" style="display: none; align-items: center; gap: 8px; padding: 8px 14px; background: #16a34a; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Scan AC Details</span>
+                        </button>
                         <button onclick="window.history.back()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                             <i class="fa-solid fa-arrow-left"></i> <span class="hide-on-mobile">Back</span>
                         </button>
                     </div>
                 </div>
-                <div id="acImagePreviews" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;"></div>
+                <div id="acImagePreviews" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+                <div id="acExtractedPreview" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px;"></div>
 
                 <div class="glass-panel" style="background: #ffffff; padding: 32px; border-radius: 12px; margin: 0 auto;">
 
@@ -421,6 +424,10 @@ window.AcUnitForm = {
             </div>`;
         });
         container.innerHTML = html;
+        const scanBtn = document.getElementById('scanAcDetailsBtn');
+        if (scanBtn) {
+            scanBtn.style.display = files.length > 0 ? 'flex' : 'none';
+        }
     },
 
     handlePhotoUpload: async (input) => {
@@ -431,18 +438,25 @@ window.AcUnitForm = {
         window.AcUnitForm._newFiles.push(...files);
         window.AcUnitForm.renderImagePreviews();
         input.value = '';
+    },
 
-        const file = files[0];
-        const statusEl = document.getElementById('acPhotoStatus');
-        if (statusEl) {
-            statusEl.style.display = 'inline';
-            statusEl.style.color = '#0ea5e9';
-            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>Reading AC details from photo...';
+    scanAcDetails: async () => {
+        const files = window.AcUnitForm._newFiles || [];
+        if (!files.length) {
+            if (window.showToast) window.showToast('Please upload or capture at least one image first.', 'warning');
+            return;
         }
+
+        const scanBtn = document.getElementById('scanAcDetailsBtn');
+        if (scanBtn) {
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Scanning...</span>';
+        }
+        if (window.showToast) window.showToast('Analyzing all images...', 'info');
 
         try {
             const formData = new FormData();
-            formData.append('photo', file);
+            files.forEach(f => formData.append('photos[]', f));
             const token = localStorage.getItem('auth_token');
             const resp = await fetch('/api/ac-units/extract-details', {
                 method: 'POST',
@@ -452,7 +466,7 @@ window.AcUnitForm = {
             const res = await resp.json();
 
             if (res.success && res.data) {
-                const { ac_code, brand, model, capacity, ac_type, inverter_type } = res.data;
+                const d = res.data;
                 const acCodeInput = document.getElementById('acCode');
                 const brandInput = document.querySelector('input[name="brand"]');
                 const modelInput = document.querySelector('input[name="model"]');
@@ -460,35 +474,61 @@ window.AcUnitForm = {
                 const acTypeSelect = document.querySelector('select[name="ac_type"]');
                 const inverterSelect = document.querySelector('select[name="inverter_type"]');
 
-                if (ac_code && acCodeInput) acCodeInput.value = ac_code;
-                if (brand && brandInput) brandInput.value = brand;
-                if (model && modelInput) modelInput.value = model;
-                if (capacity && capacityInput) capacityInput.value = capacity;
-                if (ac_type && acTypeSelect) {
-                    const match = Array.from(acTypeSelect.options).find(o => o.value.toLowerCase() === ac_type.toLowerCase() || o.text.toLowerCase().includes(ac_type.toLowerCase()));
+                const hasExisting = [acCodeInput, brandInput, modelInput, capacityInput].some(el => el && el.value.trim() !== '');
+                const shouldOverwrite = !hasExisting || confirm('Some fields already have values. Do you want to overwrite them with the extracted details?');
+
+                const setIfAllowed = (el, val) => {
+                    if (!el || !val) return;
+                    if (shouldOverwrite || el.value.trim() === '') el.value = val;
+                };
+
+                setIfAllowed(acCodeInput, d.ac_code);
+                setIfAllowed(brandInput, d.brand);
+                setIfAllowed(modelInput, d.model);
+                setIfAllowed(capacityInput, d.capacity);
+
+                if (d.ac_type && acTypeSelect && (shouldOverwrite || !acTypeSelect.value)) {
+                    const match = Array.from(acTypeSelect.options).find(o => o.value.toLowerCase() === d.ac_type.toLowerCase() || o.text.toLowerCase().includes(d.ac_type.toLowerCase()));
                     if (match) acTypeSelect.value = match.value;
                 }
-                if (inverter_type && inverterSelect) {
-                    const match = Array.from(inverterSelect.options).find(o => o.value.toLowerCase() === inverter_type.toLowerCase() || o.text.toLowerCase().includes(inverter_type.toLowerCase()));
+                if (d.inverter_type && inverterSelect && (shouldOverwrite || !inverterSelect.value)) {
+                    const match = Array.from(inverterSelect.options).find(o => o.value.toLowerCase() === d.inverter_type.toLowerCase() || o.text.toLowerCase().includes(d.inverter_type.toLowerCase()));
                     if (match) inverterSelect.value = match.value;
                 }
 
-                if (statusEl) {
-                    statusEl.style.color = '#16a34a';
-                    statusEl.innerHTML = '<i class="fa-solid fa-check" style="margin-right:6px;"></i>Details filled automatically. You can edit if needed.';
+                const previewEl = document.getElementById('acExtractedPreview');
+                if (previewEl) {
+                    const specs = [
+                        ['Star Rating', d.star_rating],
+                        ['Refrigerant', d.refrigerant_type],
+                        ['Cooling Capacity', d.cooling_capacity],
+                        ['Power', d.power_consumption],
+                        ['Voltage', d.voltage],
+                        ['Mfg Date', d.manufacturing_date]
+                    ].filter(([, v]) => v);
+                    const confColor = d.confidence === 'high' ? '#16a34a' : (d.confidence === 'low' ? '#ef4444' : '#f59e0b');
+                    previewEl.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <strong style="color:#0f172a;">Extracted Specifications</strong>
+                            <span style="padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;background:${confColor}20;color:${confColor};text-transform:uppercase;">Confidence: ${d.confidence || 'medium'}</span>
+                        </div>
+                        ${(d.conflicts && d.conflicts.length) ? `<div style="color:#b45309;background:#fef3c7;padding:6px 10px;border-radius:6px;margin-bottom:8px;font-size:12px;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>Conflicting values detected in images for: <strong>${d.conflicts.join(', ')}</strong></div>` : ''}
+                        ${specs.length ? `<div style="display:flex;gap:14px;flex-wrap:wrap;color:#475569;">${specs.map(([k, v]) => `<span><strong>${k}:</strong> ${v}</span>`).join('')}</div>` : '<span style="color:#64748b;">Core fields populated below.</span>'}
+                    `;
+                    previewEl.style.display = 'block';
                 }
-                if (window.showToast) window.showToast('AC details extracted from photo!', 'success');
+
+                if (window.showToast) window.showToast('AC details successfully extracted. Please review the information before saving.', 'success');
             } else {
-                if (statusEl) {
-                    statusEl.style.color = '#f59e0b';
-                    statusEl.innerText = res.message || 'Could not extract details. Please enter manually.';
-                }
+                if (window.showToast) window.showToast(res.message || 'Could not extract details. Please enter manually.', 'warning');
             }
         } catch (err) {
             console.error(err);
-            if (statusEl) {
-                statusEl.style.color = '#ef4444';
-                statusEl.innerText = 'Failed to process photo. Please enter details manually.';
+            if (window.showToast) window.showToast('Failed to process photos. Please enter details manually.', 'error');
+        } finally {
+            if (scanBtn) {
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Scan AC Details</span>';
             }
         }
     },

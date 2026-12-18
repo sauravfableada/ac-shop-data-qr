@@ -133,6 +133,17 @@ window.AcUnitView = {
                         <p style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600;">Created By</p>
                         <p style="font-size: 16px; color: #0f172a; font-weight: 500; margin-top: 4px;">${ac.creator ? ac.creator.name : '--'}</p>
                     </div>
+                    ${(Array.isArray(ac.images) && ac.images.length) ? `
+                    <div style="grid-column: 1 / -1; margin-top: 16px; border-top: 1px solid var(--border-glass); padding-top: 20px;">
+                        <p style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; margin-bottom: 12px;">Uploaded Photos</p>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            ${ac.images.map(img => `
+                                <a href="${img}" target="_blank" style="display: block; width: 100px; height: 100px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; background: #f8fafc;">
+                                    <img src="${img}" alt="AC Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>` : ''}
                     <div style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; margin-top: 24px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
                         <div style="font-size: 14px; color: #64748b; font-weight: 600; text-transform: uppercase; margin-bottom: 16px;">${window.appSettings?.code_type === 'barcode' ? 'Barcode' : 'QR Code'} Card Preview</div>
                         ${ac.qr_code
