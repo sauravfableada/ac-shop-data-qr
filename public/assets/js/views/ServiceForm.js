@@ -118,7 +118,7 @@ window.ServiceForm = {
         }
 
         const acOptions = acUnits.map(ac =>
-            `<option value="${ac.id}" ${service.ac_unit_id == ac.id ? 'selected' : ''}>${ac.ac_code} - ${ac.customer ? ac.customer.full_name : ''}</option>`
+            `<option value="${ac.id}" ${(Array.isArray(service.ac_unit_ids) && service.ac_unit_ids.map(String).includes(String(ac.id))) || service.ac_unit_id == ac.id ? 'selected' : ''}>${ac.ac_code} - ${ac.customer ? ac.customer.full_name : ''}</option>`
         ).join('');
 
         const serviceTypeOptions = serviceTypes.map(m =>
@@ -162,7 +162,7 @@ window.ServiceForm = {
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-fan" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>AC Unit <span style="color: red;">*</span></label>
                                 ${scannedUnitLocked ? '' : `<button type="button" onclick="document.getElementById('addAcModal').style.display='flex'; window.ServiceForm.loadAcCode();" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>`}
                             </div>
-                            <select id="acSelect" name="ac_unit_id" ${scannedUnitLocked ? 'disabled aria-disabled="true"' : ''} required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            <select id="acSelect" name="ac_unit_id" ${scannedUnitLocked ? 'disabled aria-disabled="true"' : 'multiple'} required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                 ${scannedUnitLocked ? '' : '<option value="">Select AC Unit</option>'}
                                 ${acOptions}
                             </select>
@@ -771,6 +771,14 @@ window.ServiceForm = {
         const form = e.target;
         const formData = new FormData(form);
         let data = Object.fromEntries(formData.entries());
+        const acSelectEl = document.getElementById('acSelect');
+        if (acSelectEl) {
+            const selectedAcIds = Array.from(acSelectEl.selectedOptions).map(o => parseInt(o.value)).filter(Boolean);
+            if (selectedAcIds.length > 0) {
+                data.ac_unit_ids = selectedAcIds;
+                data.ac_unit_id = selectedAcIds[0];
+            }
+        }
 
         // Clear previous error styles
         form.querySelectorAll('input, select, textarea').forEach(input => {
