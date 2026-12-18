@@ -90,6 +90,10 @@ window.CustomerForm = {
                                 <textarea id="cAddress" rows="3" style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border-glass);background:transparent;color:var(--text-main);outline:none;font-family:inherit;">${customer?.address || ''}</textarea>
                                 <div id="err_cAddress" style="color:#ef4444;font-size:12px;margin-top:4px;display:none;"></div>
                             </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label style="display:block;margin-bottom:8px;font-size:14px;font-weight:500;"><i class="fa-solid fa-city" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>City / Area <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <input type="text" id="cCityArea" value="${customer?.city_area || ''}" placeholder="e.g. Sagrampura, Surat" style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border-glass);background:transparent;color:var(--text-main);outline:none;font-family:inherit;">
+                            </div>
                         </div>
                         <!-- Bottom action row: quick-add buttons (left) + cancel/save (right) -->
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
@@ -515,6 +519,7 @@ window.CustomerForm = {
             payload.append('mobile', document.getElementById('cMobile').value);
             payload.append('whatsapp_no', document.getElementById('cWhatsapp').value);
             payload.append('address', document.getElementById('cAddress').value);
+            payload.append('city_area', document.getElementById('cCityArea')?.value || '');
             payload.append('status', 'active');
 
             const fileInput = document.getElementById('cImage');
@@ -646,6 +651,7 @@ window.CustomerForm = {
         payload.append('mobile', mobileVal);
         payload.append('whatsapp_no', document.getElementById('cWhatsapp').value || '');
         payload.append('address', document.getElementById('cAddress').value || '');
+        payload.append('city_area', document.getElementById('cCityArea')?.value || '');
         payload.append('status', 'active');
 
         const fileInput = document.getElementById('cImage');

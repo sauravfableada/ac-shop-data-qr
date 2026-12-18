@@ -119,7 +119,7 @@ window.AcUnitView = {
                     </div>
                     <div>
                         <p style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600;">Serial Number</p>
-                        <p style="font-size: 16px; color: #0f172a; font-weight: 500; margin-top: 4px;">${ac.serial_number || '--'}</p>
+                        <p style="font-size: 16px; color: #0f172a; font-weight: 500; margin-top: 4px;">${ac.serial_number || ac.ac_code || '--'}</p>
                     </div>
                     <div>
                         <p style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600;">Installation Date</p>

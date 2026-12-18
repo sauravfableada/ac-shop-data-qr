@@ -243,6 +243,16 @@ window.ServiceForm = {
                             </div>
 
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Drain Pipe <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <input type="number" step="0.01" min="0" name="drain_pipe_foot" id="drain_pipe_foot" value="${service.drain_pipe_foot || '0.00'}" oninput="if(this.value<0)this.value=0; window.ServiceForm.calculateTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            </div>
+
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-tag" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Drain Pipe Price (₹) <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                <input type="number" step="0.01" min="0" name="drain_pipe_price" id="drain_pipe_price" value="${service.drain_pipe_price || '0.00'}" oninput="if(this.value<0)this.value=0; window.ServiceForm.calculateTotal()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                            </div>
+
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 8px;">
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-receipt" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Total Amount (₹)</label>
                                 <input type="number" step="0.01" name="total_amount" id="total_amount" value="${service.total_amount || '0.00'}" readonly style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: rgba(0,0,0,0.05); color: var(--text-muted); outline: none; font-family: inherit; font-size: 14px; cursor: not-allowed; font-weight: bold;">
                             </div>
@@ -277,11 +287,6 @@ window.ServiceForm = {
                                     <option value="Repair" ${service.work_type === 'Repair' ? 'selected' : ''}>Repair</option>
                                     <option value="Installation" ${service.work_type === 'Installation' ? 'selected' : ''}>Installation</option>
                                 </select>
-                            </div>
-
-                            <div class="form-group billing-half-width" style="display: flex; flex-direction: column; gap: 8px;">
-                                <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-location-dot" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>City / Area <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                                <input type="text" name="city_area" value="${service.city_area || ''}" placeholder="e.g. Sagrampura, Surat" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
                             <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
@@ -684,8 +689,10 @@ window.ServiceForm = {
         const parts = parseFloat(document.getElementById('parts_charge').value) || 0;
         const copper_miter = parseFloat(document.getElementById('copper_pipe_charge').value) || 0;
         const miter_price = parseFloat(document.getElementById('miter_charge').value) || 0;
+        const drain_pipe = parseFloat(document.getElementById('drain_pipe_foot')?.value) || 0;
+        const drain_price = parseFloat(document.getElementById('drain_pipe_price')?.value) || 0;
 
-        const total = labor + parts + (copper_miter * miter_price);
+        const total = labor + parts + (copper_miter * miter_price) + (drain_pipe * drain_price);
         document.getElementById('total_amount').value = Math.max(0, total).toFixed(2);
     },
 
