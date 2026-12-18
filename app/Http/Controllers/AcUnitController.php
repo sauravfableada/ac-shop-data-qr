@@ -291,10 +291,15 @@ class AcUnitController extends Controller
                 );
                 $rawText = data_get($res->json(), 'choices.0.message.content');
             } elseif ($groqKey) {
+                $modelsRes = \Illuminate\Support\Facades\Http::timeout(15)->withToken($groqKey)->get('https://api.groq.com/openai/v1/models');
+                $modelIds = collect(data_get($modelsRes->json(), 'data', []))->pluck('id');
+                $groqModel = $modelIds->first(fn($id) => str_contains($id, 'llama-4') || str_contains($id, 'vision'))
+                    ?? 'llama-3.2-11b-vision-preview';
+
                 $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($groqKey)->post(
                     'https://api.groq.com/openai/v1/chat/completions',
                     [
-                        'model' => 'meta-llama/llama-4-scout-17b-16e-instruct',
+                        'model' => $groqModel,
                         'messages' => [[
                             'role' => 'user',
                             'content' => [

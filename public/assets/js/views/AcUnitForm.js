@@ -57,6 +57,7 @@ window.AcUnitForm = {
         const content = `
             <div>
                 <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin: 0 auto 24px auto;">
+                <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin: 0 auto 24px auto; flex-wrap: wrap; gap: 12px;">
                     <div>
                         <h1 style="font-size: 24px; color: #0f172a; margin-bottom: 4px;">${isEdit ? 'Edit AC Unit' : 'Add New AC Unit'}</h1>
                         
