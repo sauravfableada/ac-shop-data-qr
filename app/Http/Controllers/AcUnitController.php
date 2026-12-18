@@ -258,7 +258,7 @@ class AcUnitController extends Controller
         $mimeType = $file->getMimeType() ?: 'image/jpeg';
         $base64 = base64_encode(file_get_contents($file->getRealPath()));
 
-        $prompt = 'Extract the AC unit Serial Number, Brand, Model, and Capacity (e.g. 1.5 Ton) from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model", "capacity". Use empty string "" if any field is not clearly visible.';
+        $prompt = 'Extract the AC unit Serial Number, Brand, Model, Capacity (e.g. 1.5 Ton), AC Type (e.g. Split, Window, Cassette, Ductable, VRV), and Inverter Type (e.g. Inverter, Non-Inverter) from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model", "capacity", "ac_type", "inverter_type". Use empty string "" if any field is not clearly visible.';
 
         try {
             $geminiKey = env('GEMINI_API_KEY');
@@ -331,10 +331,12 @@ class AcUnitController extends Controller
                 $parsed = json_decode($m[0], true);
                 if (is_array($parsed)) {
                     return $this->success([
-                        'ac_code'  => trim((string) ($parsed['serial_number'] ?? '')),
-                        'brand'    => trim((string) ($parsed['brand'] ?? '')),
-                        'model'    => trim((string) ($parsed['model'] ?? '')),
-                        'capacity' => trim((string) ($parsed['capacity'] ?? '')),
+                        'ac_code'       => trim((string) ($parsed['serial_number'] ?? '')),
+                        'brand'         => trim((string) ($parsed['brand'] ?? '')),
+                        'model'         => trim((string) ($parsed['model'] ?? '')),
+                        'capacity'      => trim((string) ($parsed['capacity'] ?? '')),
+                        'ac_type'       => trim((string) ($parsed['ac_type'] ?? '')),
+                        'inverter_type' => trim((string) ($parsed['inverter_type'] ?? '')),
                     ], 'Details extracted successfully.');
                 }
             }
