@@ -56,8 +56,7 @@ window.AcUnitForm = {
 
         const content = `
             <div>
-                <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin: 0 auto 24px auto;">
-                <div class="table-header-row" style="display: flex; justify-content: space-between; align-items: center; margin: 0 auto 24px auto; flex-wrap: wrap; gap: 12px;">
+                <div class="table-header-row" style="justify-content: space-between; align-items: center; margin: 0 auto 24px auto; display: flex;">
                     <div>
                         <h1 style="font-size: 24px; color: #0f172a; margin-bottom: 4px;">${isEdit ? 'Edit AC Unit' : 'Add New AC Unit'}</h1>
                         
@@ -203,7 +202,7 @@ window.AcUnitForm = {
                     <form id="quickCustomerForm" onsubmit="window.AcUnitForm.saveCustomer(event)" novalidate>
                         <div style="margin-bottom: 16px;">
                             <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Customer Code *</label>
-                            <input type="text" id="qcCode" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                            <input type="text" id="qcCode" required readonly style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: #f1f5f9; color: var(--text-main); outline: none; cursor: not-allowed;">
                             <div id="err_qcCode" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                         </div>
                         <div style="margin-bottom: 16px;">
