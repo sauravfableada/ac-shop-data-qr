@@ -17,7 +17,12 @@ class ServiceRecord extends Model
         'labor_charge', 'parts_charge', 'tax', 'total_amount', 'copper_pipe_charge', 'miter_charge',
         'drain_pipe_foot', 'drain_pipe_price', 'work_type', 'city_area', 'engineer_remark', 'engineer_signature',
         'payment_status', 'payment_method', 'next_service_date', 'technician_notes', 'customer_notes',
-        'is_approved', 'customer_signature'
+        'is_approved', 'customer_signature', 'customer_feedback'
+    ];
+
+    protected $casts = [
+        'ac_unit_ids' => 'array',
+        'customer_feedback' => 'array',
     ];
 
     public function customer()
