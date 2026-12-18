@@ -30,6 +30,7 @@ class StoreCustomerRequest extends FormRequest
             'alternate_mobile' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255|unique:customers,email',
             'address' => 'nullable|string',
+            'city_area' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
             'country' => 'nullable|string|max:100',
