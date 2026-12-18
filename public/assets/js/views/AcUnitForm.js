@@ -213,10 +213,20 @@ window.AcUnitForm = {
                             <input type="text" id="qcName" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
                             <div id="err_qcName" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                         </div>
-                        <div style="margin-bottom: 24px;">
+                        <div style="margin-bottom: 16px;">
                             <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Mobile *</label>
                             <input type="text" id="qcMobile" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
                             <div id="err_qcMobile" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Full Address *</label>
+                            <input type="text" id="qcAddress" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                            <div id="err_qcAddress" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">City / Area *</label>
+                            <input type="text" id="qcCityArea" required placeholder="e.g. Sagrampura, Surat" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                            <div id="err_qcCityArea" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                         </div>
                         <div style="display: flex; justify-content: flex-end; gap: 12px;">
                             <button type="button" onclick="document.getElementById('addCustomerModal').style.display='none'" style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; cursor: pointer; color: var(--text-main); font-weight: 600;">Cancel</button>
@@ -336,6 +346,8 @@ window.AcUnitForm = {
             customer_code: document.getElementById('qcCode').value,
             full_name: document.getElementById('qcName').value,
             mobile: document.getElementById('qcMobile').value,
+            address: document.getElementById('qcAddress')?.value || '',
+            city_area: document.getElementById('qcCityArea')?.value || '',
             status: 'active'
         };
 
@@ -380,7 +392,9 @@ window.AcUnitForm = {
                     const fieldMap = {
                         'customer_code': 'qcCode',
                         'full_name': 'qcName',
-                        'mobile': 'qcMobile'
+                        'mobile': 'qcMobile',
+                        'address': 'qcAddress',
+                        'city_area': 'qcCityArea'
                     };
                     for (const [key, messages] of Object.entries(res.errors)) {
                         if (fieldMap[key]) {
