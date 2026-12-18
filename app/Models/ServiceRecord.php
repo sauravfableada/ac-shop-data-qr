@@ -12,7 +12,7 @@ class ServiceRecord extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'created_by', 'updated_by', 'service_number', 'customer_id', 'ac_unit_id', 'assign_staff', 'service_type',
+        'created_by', 'updated_by', 'service_number', 'customer_id', 'ac_unit_id', 'ac_unit_ids', 'assign_staff', 'service_type',
         'service_date', 'complaint', 'diagnosis', 'work_performed', 'status',
         'labor_charge', 'parts_charge', 'tax', 'total_amount', 'copper_pipe_charge', 'miter_charge',
         'drain_pipe_foot', 'drain_pipe_price', 'work_type', 'city_area', 'engineer_remark', 'engineer_signature',

@@ -45,7 +45,9 @@ class StoreServiceRequest extends FormRequest
     {
         return [
             'customer_id' => 'required|exists:customers,id',
-            'ac_unit_id' => 'required|exists:ac_units,id',
+            'ac_unit_id' => 'required_without:ac_unit_ids|nullable|exists:ac_units,id',
+            'ac_unit_ids' => 'nullable|array',
+            'ac_unit_ids.*' => 'integer|exists:ac_units,id',
             'assign_staff' => 'nullable|exists:users,id',
             'service_date' => 'required|date',
             'service_type' => 'required|string|max:100',

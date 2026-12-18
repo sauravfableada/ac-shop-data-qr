@@ -80,6 +80,10 @@ class ServiceController extends Controller
             $data['assign_staff'] = $user->id;
         }
 
+        if (!empty($data['ac_unit_ids']) && is_array($data['ac_unit_ids'])) {
+            $data['ac_unit_ids'] = array_values(array_map('intval', $data['ac_unit_ids']));
+            $data['ac_unit_id'] = $data['ac_unit_ids'][0];
+        }
         $service = ServiceRecord::create($data);
         
         if ($user->roles()->where('name', 'admin')->exists() && isset($data['assign_staff'])) {
@@ -119,6 +123,10 @@ class ServiceController extends Controller
         }
 
         $oldStaffId = $service->assign_staff;
+        if (!empty($data['ac_unit_ids']) && is_array($data['ac_unit_ids'])) {
+            $data['ac_unit_ids'] = array_values(array_map('intval', $data['ac_unit_ids']));
+            $data['ac_unit_id'] = $data['ac_unit_ids'][0];
+        }
         $service->update($data);
 
         if ($user->roles()->where('name', 'admin')->exists() && isset($data['assign_staff']) && $data['assign_staff'] != $oldStaffId) {
@@ -224,7 +232,10 @@ class ServiceController extends Controller
     // Service Timeline (AC Unit History)
     public function acServiceHistory($id)
     {
-        $history = ServiceRecord::where('ac_unit_id', $id)
+        $history = ServiceRecord::where(function ($q) use ($id) {
+            $q->where('ac_unit_id', $id)
+              ->orWhereJsonContains('ac_unit_ids', (int) $id);
+        })
             ->with(['technician', 'parts.sparePart', 'images', 'creator'])
             ->orderBy('service_date', 'desc')
             ->get();
