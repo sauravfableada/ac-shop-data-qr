@@ -298,12 +298,16 @@ window.ServiceView = {
                     <div class="row"><div class="field"><span class="lbl">City/Area:</span><span class="line">${cust.city_area || srv.city_area || ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Mobile Number :</span><span class="line">${cust.mobile || cust.whatsapp_no || ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Service Category :</span><span class="line">${srv.service_type || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Customer Complaint :</span><span class="line">${srv.description || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Action Taken by Engineer :</span><span class="line">${srv.notes || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl"></span><span class="line"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Customer Complaint :</span><span class="line">${srv.complaint || srv.problem_description || srv.description || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Action Taken by Engineer :</span><span class="line">${srv.work_performed || srv.work_done || srv.notes || ''}</span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Next Maintenance Date :</span><span class="line">${(srv.next_service_date || srv.next_maintenance_date) ? new Date(srv.next_service_date || srv.next_maintenance_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}</span></div></div>
 
                     <div class="row" style="margin-top:10px;"><div class="field"><span class="lbl">Work Type:</span><span class="line">${srv.work_type || 'Service / Repair / Installation'}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Payment:</span><span class="line">${Number(srv.total_amount || 0) > 0 ? 'Chargeable' : 'Free'}</span></div></div>
+                    <div class="row">
+                        <div class="field"><span class="lbl">Labor / Service Charge:</span><span class="line">${srv.labor_charge || '0.00'}</span></div>
+                        <div class="field"><span class="lbl">Spare Parts Charge:</span><span class="line">${srv.parts_charge || '0.00'}</span></div>
+                    </div>
                     <div class="row">
                         <div class="field"><span class="lbl">Copper Pipe Foot:</span><span class="line">${srv.copper_pipe_charge || '0.00'}</span></div>
                         <div class="field"><span class="lbl">Copper Pipe Foot Price:</span><span class="line">${srv.miter_charge || '0.00'}</span></div>
@@ -314,7 +318,7 @@ window.ServiceView = {
                     </div>
                     <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line">${srv.engineer_remark || srv.notes || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span><span class="line"></span></div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${srv.engineer_signature ? `<img class="sig-img" src="${srv.engineer_signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
 
                     <table class="fb-table">
                         <thead>

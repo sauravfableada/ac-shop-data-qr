@@ -16,6 +16,7 @@ return new class extends Migration
             $table->decimal('drain_pipe_price', 10, 2)->nullable()->default(0);
             $table->string('work_type')->nullable();
             $table->text('engineer_remark')->nullable();
+            $table->longText('engineer_signature')->nullable();
         });
     }
 
@@ -25,7 +26,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('service_records', function (Blueprint $table) {
-            $table->dropColumn(['drain_pipe_foot', 'drain_pipe_price', 'work_type', 'engineer_remark']);
+            $table->dropColumn(['drain_pipe_foot', 'drain_pipe_price', 'work_type', 'engineer_remark', 'engineer_signature']);
         });
     }
 };
