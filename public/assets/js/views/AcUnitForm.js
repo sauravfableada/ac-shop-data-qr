@@ -453,14 +453,16 @@ window.AcUnitForm = {
             const res = await resp.json();
 
             if (res.success && res.data) {
-                const { ac_code, brand, model } = res.data;
+                const { ac_code, brand, model, capacity } = res.data;
                 const acCodeInput = document.getElementById('acCode');
                 const brandInput = document.querySelector('input[name="brand"]');
                 const modelInput = document.querySelector('input[name="model"]');
+                const capacityInput = document.querySelector('input[name="capacity"]');
 
                 if (ac_code && acCodeInput) acCodeInput.value = ac_code;
                 if (brand && brandInput) brandInput.value = brand;
                 if (model && modelInput) modelInput.value = model;
+                if (capacity && capacityInput) capacityInput.value = capacity;
 
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';

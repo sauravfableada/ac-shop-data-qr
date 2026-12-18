@@ -253,7 +253,7 @@ class AcUnitController extends Controller
         $mimeType = $file->getMimeType() ?: 'image/jpeg';
         $base64 = base64_encode(file_get_contents($file->getRealPath()));
 
-        $prompt = 'Extract the AC unit Serial Number, Brand, and Model from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model". Use empty string "" if any field is not clearly visible.';
+        $prompt = 'Extract the AC unit Serial Number, Brand, Model, and Capacity (e.g. 1.5 Ton) from this image. Return ONLY valid JSON with keys: "serial_number", "brand", "model", "capacity". Use empty string "" if any field is not clearly visible.';
 
         try {
             $geminiKey = env('GEMINI_API_KEY');
@@ -293,8 +293,11 @@ class AcUnitController extends Controller
             } elseif ($groqKey) {
                 $modelsRes = \Illuminate\Support\Facades\Http::timeout(15)->withToken($groqKey)->get('https://api.groq.com/openai/v1/models');
                 $modelIds = collect(data_get($modelsRes->json(), 'data', []))->pluck('id');
-                $groqModel = $modelIds->first(fn($id) => str_contains($id, 'llama-4') || str_contains($id, 'vision'))
-                    ?? 'llama-3.2-11b-vision-preview';
+                $groqModel = $modelIds->first(fn($id) => str_contains($id, 'llama-4') || str_contains($id, 'vision') || str_contains($id, 'maverick') || str_contains($id, 'scout'));
+
+                if (!$groqModel) {
+                    return $this->error('No vision model available on this Groq API key. Available: ' . $modelIds->take(5)->implode(', '), 422);
+                }
 
                 $res = \Illuminate\Support\Facades\Http::timeout(30)->withToken($groqKey)->post(
                     'https://api.groq.com/openai/v1/chat/completions',
@@ -323,9 +326,10 @@ class AcUnitController extends Controller
                 $parsed = json_decode($m[0], true);
                 if (is_array($parsed)) {
                     return $this->success([
-                        'ac_code' => trim((string) ($parsed['serial_number'] ?? '')),
-                        'brand'   => trim((string) ($parsed['brand'] ?? '')),
-                        'model'   => trim((string) ($parsed['model'] ?? '')),
+                        'ac_code'  => trim((string) ($parsed['serial_number'] ?? '')),
+                        'brand'    => trim((string) ($parsed['brand'] ?? '')),
+                        'model'    => trim((string) ($parsed['model'] ?? '')),
+                        'capacity' => trim((string) ($parsed['capacity'] ?? '')),
                     ], 'Details extracted successfully.');
                 }
             }
