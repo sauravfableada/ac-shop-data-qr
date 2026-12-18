@@ -452,16 +452,26 @@ window.AcUnitForm = {
             const res = await resp.json();
 
             if (res.success && res.data) {
-                const { ac_code, brand, model, capacity } = res.data;
+                const { ac_code, brand, model, capacity, ac_type, inverter_type } = res.data;
                 const acCodeInput = document.getElementById('acCode');
                 const brandInput = document.querySelector('input[name="brand"]');
                 const modelInput = document.querySelector('input[name="model"]');
                 const capacityInput = document.querySelector('input[name="capacity"]');
+                const acTypeSelect = document.querySelector('select[name="ac_type"]');
+                const inverterSelect = document.querySelector('select[name="inverter_type"]');
 
                 if (ac_code && acCodeInput) acCodeInput.value = ac_code;
                 if (brand && brandInput) brandInput.value = brand;
                 if (model && modelInput) modelInput.value = model;
                 if (capacity && capacityInput) capacityInput.value = capacity;
+                if (ac_type && acTypeSelect) {
+                    const match = Array.from(acTypeSelect.options).find(o => o.value.toLowerCase() === ac_type.toLowerCase() || o.text.toLowerCase().includes(ac_type.toLowerCase()));
+                    if (match) acTypeSelect.value = match.value;
+                }
+                if (inverter_type && inverterSelect) {
+                    const match = Array.from(inverterSelect.options).find(o => o.value.toLowerCase() === inverter_type.toLowerCase() || o.text.toLowerCase().includes(inverter_type.toLowerCase()));
+                    if (match) inverterSelect.value = match.value;
+                }
 
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
