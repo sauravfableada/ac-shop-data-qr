@@ -802,8 +802,36 @@ window.ServiceForm = {
                         <label style="font-weight: 500; font-size: 14px; color: #334155;">Customer Signature</label>
                         <button type="button" id="swalClearSig" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-eraser"></i> Clear</button>
                     </div>
-                    <div style="border: 1px solid var(--border-glass); border-radius: 8px; background: #f8fafc; overflow: hidden; touch-action: none;">
+                    <div style="border: 1px solid var(--border-glass); border-radius: 8px; background: #f8fafc; overflow: hidden; touch-action: none; margin-bottom: 14px;">
                         <canvas id="swalSignaturePad" width="400" height="150" style="width: 100%; touch-action: none; display: block;"></canvas>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label style="font-weight: 600; font-size: 13px; color: #0f172a; display: block; margin-bottom: 6px;">Customer Feedback (1 = Poor, 5 = Excellent)</label>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: center;">
+                            <thead>
+                                <tr style="background: #f1f5f9;">
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left;">Criteria</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px;">1</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px;">2</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px;">3</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px;">4</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 4px;">5</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${[
+                                    ['behavior', 'Technician Behavior'],
+                                    ['knowledge', 'Technician Knowledge'],
+                                    ['quality', 'Quality of Work'],
+                                    ['overall', 'Overall Experience']
+                                ].map(([key, label]) => `
+                                    <tr>
+                                        <td style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left;">${label}</td>
+                                        ${[1, 2, 3, 4, 5].map(n => `<td style="border: 1px solid #cbd5e1; padding: 4px;"><input type="radio" name="fb_${key}" value="${n}" style="cursor:pointer;"></td>`).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
                     </div>
                     <p style="font-size: 12px; color: #64748b; margin-top: 8px;">Please sign in the box above. Both approval and signature are required.</p>
                 </div>
@@ -874,7 +902,13 @@ window.ServiceForm = {
                 }
                 return {
                     isApproved: isApproved,
-                    signature: document.getElementById('swalSignaturePad').toDataURL('image/png')
+                    signature: document.getElementById('swalSignaturePad').toDataURL('image/png'),
+                    feedback: {
+                        behavior: document.querySelector('input[name="fb_behavior"]:checked')?.value || null,
+                        knowledge: document.querySelector('input[name="fb_knowledge"]:checked')?.value || null,
+                        quality: document.querySelector('input[name="fb_quality"]:checked')?.value || null,
+                        overall: document.querySelector('input[name="fb_overall"]:checked')?.value || null
+                    }
                 };
             }
         });
@@ -883,6 +917,7 @@ window.ServiceForm = {
 
         data.is_approved = result.value.isApproved ? 1 : 0;
         data.customer_signature = result.value.signature;
+        data.customer_feedback = result.value.feedback;
         const engPad = document.getElementById('engSignaturePad');
         if (engPad && !window.engSigEmpty) {
             data.engineer_signature = engPad.toDataURL('image/png');

@@ -332,10 +332,15 @@ window.ServiceView = {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td>Technician Behavior</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
-                            <tr><td>Technician Knowledge</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
-                            <tr><td>Quality of Work</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
-                            <tr><td>Overall Experience</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                            ${[
+                                ['behavior', 'Technician Behavior'],
+                                ['knowledge', 'Technician Knowledge'],
+                                ['quality', 'Quality of Work'],
+                                ['overall', 'Overall Experience']
+                            ].map(([key, label]) => {
+                                const val = srv.customer_feedback ? String(srv.customer_feedback[key] || '') : '';
+                                return `<tr><td>${label}</td>${[1, 2, 3, 4, 5].map(n => `<td style="${val === String(n) ? 'background:#111;color:#fff;font-weight:700;' : ''}">${n}</td>`).join('')}</tr>`;
+                            }).join('')}
                         </tbody>
                     </table>
 
