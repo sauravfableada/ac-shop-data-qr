@@ -393,6 +393,14 @@ window.ServiceList = {
 
     shareWhatsapp: async (id) => {
         try {
+            const cloudRes = await window.api.post(`/services/${id}/send-whatsapp`, {});
+            if (cloudRes && cloudRes.success) {
+                window.showToast('Service Slip PDF sent to customer on WhatsApp!', 'success');
+                return;
+            }
+        } catch (e) {}
+
+        try {
             const res = await window.api.get(`/services/${id}`);
             if (!res.success || !res.data) {
                 window.showToast('Could not load service record', 'error');
@@ -401,8 +409,21 @@ window.ServiceList = {
             const srv = res.data;
             const cust = srv.customer || {};
             const sDate = srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-            const slipUrl = `${window.location.origin}/service-slip/${srv.id}`;
-            const text = `*MAIMOON SALES - Service Slip*\nComplaint No: ${srv.service_number || ('#' + srv.id)}\nDate: ${sDate}\nCustomer: ${cust.full_name || '--'}\nService: ${srv.service_type || '--'}\nAmount: ₹${srv.total_amount ?? '0.00'}\nStatus: ${(srv.status || '').toUpperCase()}\nView Slip: ${slipUrl}`;
+            const pdfUrl = `${window.location.origin}/service-slip/${srv.id}/pdf`;
+            const text = `*MAIMOON SALES - Service Slip*\nComplaint No: ${srv.service_number || ('#' + srv.id)}\nDate: ${sDate}\nCustomer: ${cust.full_name || '--'}\nService: ${srv.service_type || '--'}\nAmount: ₹${srv.total_amount ?? '0.00'}\nStatus: ${(srv.status || '').toUpperCase()}\nDownload Slip PDF: ${pdfUrl}`;
+
+            try {
+                if (navigator.share && navigator.canShare) {
+                    const pdfResp = await fetch(pdfUrl);
+                    const blob = await pdfResp.blob();
+                    const file = new File([blob], `Service_Slip_${srv.service_number || srv.id}.pdf`, { type: 'application/pdf' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: `Service Slip ${srv.service_number || srv.id}`, text, files: [file] });
+                        return;
+                    }
+                }
+            } catch (err) {}
+
             let phone = String(cust.whatsapp_no || cust.mobile || '').replace(/[^0-9]/g, '');
             if (phone.length === 10) phone = '91' + phone;
             const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
