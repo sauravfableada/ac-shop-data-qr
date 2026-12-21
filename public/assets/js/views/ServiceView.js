@@ -318,7 +318,7 @@ window.ServiceView = {
                     </div>
                     <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line">${srv.engineer_remark || srv.notes || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${(srv.engineer_signature || srv.technician?.signature || srv.creator?.signature) ? `<img class="sig-img" src="${srv.engineer_signature || srv.technician?.signature || srv.creator?.signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${(srv.technician?.signature || srv.creator?.signature) ? `<img class="sig-img" src="${srv.technician?.signature || srv.creator?.signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
 
                     <table class="fb-table">
                         <thead>
@@ -333,23 +333,23 @@ window.ServiceView = {
                         </thead>
                         <tbody>
                             ${[
-                                ['behavior', 'Technician Behavior'],
-                                ['knowledge', 'Technician Knowledge'],
-                                ['quality', 'Quality of Work'],
-                                ['overall', 'Overall Experience']
-                            ].map(([key, label]) => {
-                                let fb = {};
-                                try { fb = typeof srv.customer_feedback === 'string' ? JSON.parse(srv.customer_feedback) : (srv.customer_feedback || {}); } catch (e) {}
-                                const val = fb ? String(fb[key] || '') : '';
-                                const ratingColors = {
-                                    '1': 'color:#dc2626;font-weight:800;font-size:15px;',
-                                    '2': 'color:#ea580c;font-weight:800;font-size:15px;',
-                                    '3': 'color:#eab308;font-weight:800;font-size:15px;',
-                                    '4': 'color:#2563eb;font-weight:800;font-size:15px;',
-                                    '5': 'color:#16a34a;font-weight:800;font-size:15px;'
-                                };
-                                return `<tr><td>${label}</td>${[1, 2, 3, 4, 5].map(n => `<td style="${val === String(n) ? (ratingColors[String(n)] || '') : 'color:#cbd5e1;'}">${n}</td>`).join('')}</tr>`;
-                            }).join('')}
+                ['behavior', 'Technician Behavior'],
+                ['knowledge', 'Technician Knowledge'],
+                ['quality', 'Quality of Work'],
+                ['overall', 'Overall Experience']
+            ].map(([key, label]) => {
+                let fb = {};
+                try { fb = typeof srv.customer_feedback === 'string' ? JSON.parse(srv.customer_feedback) : (srv.customer_feedback || {}); } catch (e) { }
+                const val = fb ? String(fb[key] || '') : '';
+                const ratingColors = {
+                    '1': 'color:#dc2626;font-weight:800;font-size:15px;',
+                    '2': 'color:#ea580c;font-weight:800;font-size:15px;',
+                    '3': 'color:#eab308;font-weight:800;font-size:15px;',
+                    '4': 'color:#2563eb;font-weight:800;font-size:15px;',
+                    '5': 'color:#16a34a;font-weight:800;font-size:15px;'
+                };
+                return `<tr><td>${label}</td>${[1, 2, 3, 4, 5].map(n => `<td style="${val === String(n) ? (ratingColors[String(n)] || '') : 'color:#cbd5e1;'}">${n}</td>`).join('')}</tr>`;
+            }).join('')}
                         </tbody>
                     </table>
 

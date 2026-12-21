@@ -81,7 +81,7 @@ class UpdateServiceRequest extends FormRequest
             'customer_feedback' => 'nullable|array',
             'tax' => 'nullable|numeric|min:0',
             'total_amount' => 'nullable|numeric|min:0',
-            'payment_status' => 'nullable|in:unpaid,partial,paid',
+            'payment_status' => 'nullable|in:unpaid,partial,paid,not_applicable',
             'payment_method' => 'nullable|string',
             'next_service_date' => 'nullable|date',
             'technician_notes' => 'nullable|string',

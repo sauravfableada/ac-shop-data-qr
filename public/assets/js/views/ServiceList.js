@@ -58,6 +58,7 @@ window.ServiceList = {
                     <td style="padding: 16px;">
                         <button class="mobile-expand-btn" onclick="window.ServiceList.toggleMobileRow(${s.id}, this)"><i class="fa-solid fa-plus"></i></button>
                         <div class="desktop-only" style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <button onclick="window.ServiceList.shareWhatsapp(${s.id})" title="Share WhatsApp" style="background: #25D366; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                             <button onclick="window.ServiceList.printSlip(${s.id})" title="Print" style="background: #0f172a; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-print"></i> Print</button>
                             <button onclick="window.router.navigate('/services/view/${s.id}')" title="View" style="background: #3b82f6; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-eye"></i> View</button>
                             <button onclick="window.router.navigate('/services/edit/${s.id}')" title="Edit" style="background: #f59e0b; border: none; color: white; border-radius: 4px; padding: 6px 10px; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
@@ -97,6 +98,7 @@ window.ServiceList = {
                             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-bottom: 16px;">
                             
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; align-items: center;">
+                                <button onclick="window.ServiceList.shareWhatsapp(${s.id})" style="background: #25D366; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-brands fa-whatsapp" style="margin-right: 4px;"></i> WhatsApp</button>
                                 <button onclick="window.ServiceList.printSlip(${s.id})" style="background: #0f172a; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-print" style="margin-right: 4px;"></i> Print</button>
                                 <button onclick="window.router.navigate('/services/view/${s.id}')" style="background: #3b82f6; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-eye" style="margin-right: 4px;"></i> View</button>
                                 <button onclick="window.router.navigate('/services/edit/${s.id}')" style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-pencil" style="margin-right: 4px;"></i> Edit</button>
@@ -387,6 +389,27 @@ window.ServiceList = {
         await fetchServices();
         renderView();
         attachEventListeners();
+    },
+
+    shareWhatsapp: async (id) => {
+        try {
+            const res = await window.api.get(`/services/${id}`);
+            if (!res.success || !res.data) {
+                window.showToast('Could not load service record', 'error');
+                return;
+            }
+            const srv = res.data;
+            const cust = srv.customer || {};
+            const sDate = srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+            const slipUrl = `${window.location.origin}/services/view/${srv.id}`;
+            const text = `*MAIMOON SALES - Service Slip*\nComplaint No: ${srv.service_number || ('#' + srv.id)}\nDate: ${sDate}\nCustomer: ${cust.full_name || '--'}\nService: ${srv.service_type || '--'}\nAmount: ₹${srv.total_amount ?? '0.00'}\nStatus: ${(srv.status || '').toUpperCase()}\nView Slip: ${slipUrl}`;
+            let phone = String(cust.whatsapp_no || cust.mobile || '').replace(/[^0-9]/g, '');
+            if (phone.length === 10) phone = '91' + phone;
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(waUrl, '_blank');
+        } catch (e) {
+            window.showToast('Error sharing on WhatsApp', 'error');
+        }
     },
 
     printSlip: async (id) => {

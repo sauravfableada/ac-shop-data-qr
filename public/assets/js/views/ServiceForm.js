@@ -262,6 +262,7 @@ window.ServiceForm = {
                                 <select name="payment_status" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="unpaid" ${service.payment_status === 'unpaid' ? 'selected' : ''}>Unpaid</option>
                                     <option value="paid" ${service.payment_status === 'paid' ? 'selected' : ''}>Paid</option>
+                                    <option value="not_applicable" ${service.payment_status === 'not_applicable' ? 'selected' : ''}>Not Applicable</option>
                                 </select>
                             </div>
 
@@ -271,6 +272,7 @@ window.ServiceForm = {
                                     <option value="">Pending</option>
                                     <option value="Cash" ${service.payment_method === 'Cash' ? 'selected' : ''}>Cash</option>
                                     <option value="Online" ${service.payment_method === 'Online' ? 'selected' : ''}>Online</option>
+                                    <option value="Not Applicable" ${service.payment_method === 'Not Applicable' ? 'selected' : ''}>Not Applicable</option>
                                 </select>
                             </div>
 
