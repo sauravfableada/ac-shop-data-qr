@@ -48,7 +48,8 @@ class AdminController extends Controller
             'password' => 'required|string|min:6',
             'phone' => 'nullable|string',
             'status' => 'nullable|string|in:active,inactive',
-            'profile_image' => 'nullable|image|max:2048'
+            'profile_image' => 'nullable|image|max:2048',
+            'signature' => 'nullable|image|max:2048'
         ]);
 
         $data = [
@@ -67,6 +68,14 @@ class AdminController extends Controller
             $file->move(public_path('storage/avatars'), $filename);
             
             $data['profile_image'] = '/storage/avatars/' . $filename;
+        }
+        if ($request->hasFile('signature')) {
+            $sigFile = $request->file('signature');
+            $sigName = 'sig_' . time() . '_' . uniqid() . '.' . $sigFile->getClientOriginalExtension();
+            $sigDir = public_path('uploads/signatures');
+            if (!is_dir($sigDir)) mkdir($sigDir, 0755, true);
+            $sigFile->move($sigDir, $sigName);
+            $data['signature'] = '/public/uploads/signatures/' . $sigName;
         }
 
         $user = User::create($data);
@@ -99,7 +108,8 @@ class AdminController extends Controller
             'password' => 'nullable|string|min:6',
             'phone' => 'nullable|string',
             'status' => 'nullable|string|in:active,inactive',
-            'profile_image' => 'nullable|image|max:2048'
+            'profile_image' => 'nullable|image|max:2048',
+            'signature' => 'nullable|image|max:2048'
         ]);
 
         $data = [
@@ -127,6 +137,14 @@ class AdminController extends Controller
             }
             
             $data['profile_image'] = '/storage/avatars/' . $filename;
+        }
+        if ($request->hasFile('signature')) {
+            $sigFile = $request->file('signature');
+            $sigName = 'sig_' . time() . '_' . uniqid() . '.' . $sigFile->getClientOriginalExtension();
+            $sigDir = public_path('uploads/signatures');
+            if (!is_dir($sigDir)) mkdir($sigDir, 0755, true);
+            $sigFile->move($sigDir, $sigName);
+            $data['signature'] = '/public/uploads/signatures/' . $sigName;
         }
 
         $user->update($data);

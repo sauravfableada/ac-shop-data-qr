@@ -318,7 +318,7 @@ window.ServiceView = {
                     </div>
                     <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line">${srv.engineer_remark || srv.notes || ''}</span></div></div>
-                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${srv.engineer_signature ? `<img class="sig-img" src="${srv.engineer_signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
+                    <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${(srv.engineer_signature || srv.technician?.signature || srv.creator?.signature) ? `<img class="sig-img" src="${srv.engineer_signature || srv.technician?.signature || srv.creator?.signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
 
                     <table class="fb-table">
                         <thead>
