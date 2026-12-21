@@ -73,6 +73,11 @@ window.StaffForm = {
                                 <input type="file" id="profile_image" accept="image/*" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
                                 <div id="err_profile_image" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                             </div>
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;"><i class="fa-solid fa-signature" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Signature <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
+                                ${staff.signature ? `<div style="margin-bottom: 12px;"><img src="${staff.signature}" style="height: 48px; border-radius: 6px; border: 1px solid var(--border-glass); object-fit: contain; background: #fff; padding: 4px;"></div>` : ''}
+                                <input type="file" id="signature" accept="image/*" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
+                            </div>
                             <div>
                                 <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;"><i class="fa-solid fa-flag" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Status *</label>
                                 <select id="status" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit;">
@@ -124,6 +129,10 @@ window.StaffForm = {
             const imageFile = document.getElementById('profile_image').files[0];
             if (imageFile) {
                 formData.append('profile_image', imageFile);
+            }
+            const sigFile = document.getElementById('signature')?.files[0];
+            if (sigFile) {
+                formData.append('signature', sigFile);
             }
 
             if (isEdit) {

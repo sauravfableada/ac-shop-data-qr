@@ -294,16 +294,6 @@ window.ServiceForm = {
                                 <input type="text" name="engineer_remark" value="${service.engineer_remark || ''}" placeholder="Any additional remark..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             </div>
 
-                            <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-signature" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Engineer's Signature <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                                    <button type="button" id="clearEngSigBtn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-eraser"></i> Clear</button>
-                                </div>
-                                <div style="border: 1px solid var(--border-glass); border-radius: 8px; background: #f8fafc; overflow: hidden; touch-action: none; max-width: 420px;">
-                                    <canvas id="engSignaturePad" width="420" height="130" style="width: 100%; touch-action: none; display: block; cursor: crosshair;"></canvas>
-                                </div>
-                            </div>
-
                             <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 16px; margin-top: 24px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
                                 <button type="button" onclick="window.history.back()" class="hide-on-mobile" style="padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
                                 <button type="button" onclick="window.ServiceForm.prevStep()" class="hide-on-desktop" style="padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600;"><i class="fa-solid fa-arrow-left"></i> Previous</button>
@@ -918,10 +908,6 @@ window.ServiceForm = {
         data.is_approved = result.value.isApproved ? 1 : 0;
         data.customer_signature = result.value.signature;
         data.customer_feedback = result.value.feedback;
-        const engPad = document.getElementById('engSignaturePad');
-        if (engPad && !window.engSigEmpty) {
-            data.engineer_signature = engPad.toDataURL('image/png');
-        }
 
         const btn = form.querySelector('button[type="submit"]');
         if (btn) {

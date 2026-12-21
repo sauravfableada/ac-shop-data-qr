@@ -63,6 +63,7 @@ class User extends Authenticatable
         'phone',
         'status',
         'profile_image',
+        'signature',
     ];
 
     /**

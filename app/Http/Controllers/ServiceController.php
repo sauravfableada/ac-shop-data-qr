@@ -114,7 +114,7 @@ class ServiceController extends Controller
 
     public function show(ServiceRecord $service)
     {
-        $service->load(['customer', 'acUnit', 'technician', 'parts.sparePart', 'images']);
+        $service->load(['customer', 'acUnit', 'technician', 'creator', 'parts.sparePart', 'images']);
         return $this->success($service, 'Service retrieved successfully.');
     }
 
