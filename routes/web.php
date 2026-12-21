@@ -2,6 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 
+Route::get('/service-slip/{id}', function ($id) {
+    $srv = \App\Models\ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find($id);
+    if (!$srv) abort(404);
+    $settings = [
+        'company_logo' => \App\Models\Setting::get('company_logo', '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png'),
+    ];
+    return view('service_slip', compact('srv', 'settings'));
+});
+
 Route::get('/qr-card/{token}', function ($token) {
     $qrCode = \App\Models\AcQrCode::where('token', $token)->first();
     if (!$qrCode) abort(404);

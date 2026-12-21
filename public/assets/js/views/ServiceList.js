@@ -401,7 +401,7 @@ window.ServiceList = {
             const srv = res.data;
             const cust = srv.customer || {};
             const sDate = srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-            const slipUrl = `${window.location.origin}/services/view/${srv.id}`;
+            const slipUrl = `${window.location.origin}/service-slip/${srv.id}`;
             const text = `*MAIMOON SALES - Service Slip*\nComplaint No: ${srv.service_number || ('#' + srv.id)}\nDate: ${sDate}\nCustomer: ${cust.full_name || '--'}\nService: ${srv.service_type || '--'}\nAmount: ₹${srv.total_amount ?? '0.00'}\nStatus: ${(srv.status || '').toUpperCase()}\nView Slip: ${slipUrl}`;
             let phone = String(cust.whatsapp_no || cust.mobile || '').replace(/[^0-9]/g, '');
             if (phone.length === 10) phone = '91' + phone;
