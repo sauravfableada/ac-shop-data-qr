@@ -69,9 +69,18 @@ class ServiceController extends Controller
 
     public function store(StoreServiceRequest $request)
     {
-        // Auto-generate service number
+        // Auto-generate unique service number (including soft-deleted records)
         $data = $request->validated();
-        $data['service_number'] = 'SRV-' . date('Y') . '-' . str_pad(ServiceRecord::count() + 1, 5, '0', STR_PAD_LEFT);
+        $prefix = 'SRV-' . date('Y') . '-';
+        $lastServiceNumber = ServiceRecord::withTrashed()
+            ->where('service_number', 'like', $prefix . '%')
+            ->orderByRaw('LENGTH(service_number) DESC')
+            ->orderBy('service_number', 'desc')
+            ->value('service_number');
+        $nextNumber = $lastServiceNumber
+            ? ((int) substr($lastServiceNumber, strlen($prefix))) + 1
+            : 1;
+        $data['service_number'] = $prefix . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
 
         $user = $request->user();
         $data['created_by'] = $user->id;

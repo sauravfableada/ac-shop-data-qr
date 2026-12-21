@@ -22,13 +22,26 @@ class UpdateServiceRequest extends FormRequest
      */
     public function prepareForValidation()
     {
-        // Auto-populate customer_id from ac_unit_id
-        if ($this->has('ac_unit_id') && !$this->has('customer_id')) {
-            $acUnit = \App\Models\AcUnit::find($this->ac_unit_id);
-            if ($acUnit) {
-                $this->merge([
-                    'customer_id' => $acUnit->customer_id,
-                ]);
+        // Auto-populate customer_id from ac_unit_id or ac_unit_ids
+        if (!$this->filled('customer_id')) {
+            $acUnitIds = [];
+            if ($this->filled('ac_unit_id')) {
+                $acUnitIds[] = $this->ac_unit_id;
+            }
+            if (is_array($this->ac_unit_ids)) {
+                $acUnitIds = array_merge($acUnitIds, $this->ac_unit_ids);
+            }
+            $acUnitIds = array_values(array_unique(array_filter($acUnitIds)));
+
+            if (!empty($acUnitIds)) {
+                $customerId = \App\Models\AcUnit::whereIn('id', $acUnitIds)
+                    ->whereNotNull('customer_id')
+                    ->value('customer_id');
+                if ($customerId) {
+                    $this->merge([
+                        'customer_id' => $customerId,
+                    ]);
+                }
             }
         }
         
@@ -44,7 +57,7 @@ class UpdateServiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_id' => 'required|exists:customers,id',
+            'customer_id' => 'nullable|exists:customers,id',
             'ac_unit_id' => 'required_without:ac_unit_ids|nullable|exists:ac_units,id',
             'ac_unit_ids' => 'nullable|array',
             'ac_unit_ids.*' => 'integer|exists:ac_units,id',
