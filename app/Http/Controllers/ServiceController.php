@@ -262,4 +262,59 @@ class ServiceController extends Controller
             
         return $this->success($history, 'Customer service history retrieved successfully.');
     }
+
+    /**
+     * Send Service Slip PDF to customer via WhatsApp Business Cloud API.
+     */
+    public function sendWhatsapp($id)
+    {
+        $token = env('WHATSAPP_TOKEN');
+        $phoneId = env('WHATSAPP_PHONE_ID');
+
+        if (!$token || !$phoneId) {
+            return $this->error('WhatsApp Cloud API not configured.', 422);
+        }
+
+        $srv = ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find($id);
+        if (!$srv || !$srv->customer) {
+            return $this->error('Service record or customer not found.', 404);
+        }
+
+        $phone = preg_replace('/[^0-9]/', '', $srv->customer->whatsapp_no ?: $srv->customer->mobile ?: '');
+        if (strlen($phone) === 10) {
+            $phone = '91' . $phone;
+        }
+        if (!$phone) {
+            return $this->error('Customer phone number not found.', 422);
+        }
+
+        $pdfUrl = url('/service-slip/' . $srv->id . '/pdf');
+        $sDate = $srv->service_date ? \Carbon\Carbon::parse($srv->service_date)->format('d M Y') : '';
+        $caption = "*MAIMOON SALES - Service Slip*\nComplaint No: " . ($srv->service_number ?? ('#' . $srv->id))
+            . "\nDate: {$sDate}"
+            . "\nCustomer: " . ($srv->customer->full_name ?? '--')
+            . "\nService: " . ($srv->service_type ?? '--')
+            . "\nAmount: ₹" . ($srv->total_amount ?? '0.00')
+            . "\nStatus: " . strtoupper($srv->status ?? '');
+
+        $res = \Illuminate\Support\Facades\Http::timeout(20)->withToken($token)->post(
+            "https://graph.facebook.com/v19.0/{$phoneId}/messages",
+            [
+                'messaging_product' => 'whatsapp',
+                'to' => $phone,
+                'type' => 'document',
+                'document' => [
+                    'link' => $pdfUrl,
+                    'filename' => 'Service_Slip_' . ($srv->service_number ?? $srv->id) . '.pdf',
+                    'caption' => $caption,
+                ],
+            ]
+        );
+
+        if ($res->successful()) {
+            return $this->success($res->json(), 'Service Slip PDF sent on WhatsApp!');
+        }
+
+        return $this->error('WhatsApp API error: ' . (data_get($res->json(), 'error.message') ?? $res->status()), 422);
+    }
 }

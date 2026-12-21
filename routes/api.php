@@ -46,6 +46,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/services', [\App\Http\Controllers\ServiceController::class, 'index'])->middleware('permission:service.view');
     Route::post('/services', [\App\Http\Controllers\ServiceController::class, 'store'])->middleware('permission:service.create');
     Route::get('/services/{service}', [\App\Http\Controllers\ServiceController::class, 'show'])->middleware('permission:service.view');
+    Route::post('/services/{id}/send-whatsapp', [\App\Http\Controllers\ServiceController::class, 'sendWhatsapp'])->middleware('permission:service.view');
     Route::put('/services/{service}', [\App\Http\Controllers\ServiceController::class, 'update'])->middleware('permission:service.edit');
     Route::delete('/services/{service}', [\App\Http\Controllers\ServiceController::class, 'destroy'])->middleware('permission:service.delete');
 

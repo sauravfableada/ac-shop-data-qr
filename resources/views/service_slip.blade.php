@@ -39,7 +39,8 @@
     </div>
     @php
         $cust = $srv->customer;
-        $logoUrl = $settings['company_logo'] ?? '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+        $rawLogo = $settings['company_logo'] ?? '/public/uploads/settings/logo_1787751241.png';
+        $logoUrl = (str_starts_with($rawLogo, 'http') || str_starts_with($rawLogo, '/')) ? $rawLogo : '/' . $rawLogo;
         $sDate = $srv->service_date ? \Carbon\Carbon::parse($srv->service_date)->format('d M Y') : '';
         $engSig = $srv->technician?->signature ?? $srv->creator?->signature ?? null;
         $fb = is_string($srv->customer_feedback) ? json_decode($srv->customer_feedback, true) : ($srv->customer_feedback ?? []);
@@ -147,5 +148,10 @@
             <div class="field"><span class="lbl">Approved Date:</span><span class="line"></span></div>
         </div>
     </div>
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 400);
+        };
+    </script>
 </body>
 </html>

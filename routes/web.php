@@ -2,11 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 
+Route::get('/service-slip/{id}/pdf', function ($id) {
+    $srv = \App\Models\ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find($id);
+    if (!$srv) abort(404);
+    $settings = [
+        'company_logo' => \App\Models\Setting::where('key', 'company_logo')->value('value') ?: '/public/uploads/settings/logo_1787751241.png',
+    ];
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('service_slip', compact('srv', 'settings'));
+    $filename = 'Service_Slip_' . ($srv->service_number ?? $srv->id) . '.pdf';
+    return $pdf->download($filename);
+});
+
 Route::get('/service-slip/{id}', function ($id) {
     $srv = \App\Models\ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find($id);
     if (!$srv) abort(404);
     $settings = [
-        'company_logo' => \App\Models\Setting::get('company_logo', '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png'),
+        'company_logo' => \App\Models\Setting::where('key', 'company_logo')->value('value') ?: '/public/uploads/settings/logo_1787751241.png',
     ];
     return view('service_slip', compact('srv', 'settings'));
 });
