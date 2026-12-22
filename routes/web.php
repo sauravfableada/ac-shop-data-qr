@@ -2,6 +2,19 @@
 
 use Illuminate\Support\Facades\Route;
 
+Route::get('/s/{code}', function ($code) {
+    $id = base64_decode(strtr($code, '-_', '+/'));
+    if (!is_numeric($id)) abort(404);
+    $srv = \App\Models\ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find((int) $id);
+    if (!$srv) abort(404);
+    $settings = [
+        'company_logo' => \App\Models\Setting::where('key', 'company_logo')->value('value') ?: '/public/uploads/settings/logo_1787751241.png',
+    ];
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('service_slip', compact('srv', 'settings'));
+    $filename = 'Service_Slip_' . ($srv->service_number ?? $srv->id) . '.pdf';
+    return $pdf->download($filename);
+});
+
 Route::get('/service-slip/{id}/pdf', function ($id) {
     $srv = \App\Models\ServiceRecord::with(['customer', 'acUnit', 'technician', 'creator'])->find($id);
     if (!$srv) abort(404);
