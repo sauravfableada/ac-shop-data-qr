@@ -427,7 +427,7 @@ document.addEventListener('click', async (e) => {
         try {
             await window.api.post('/auth/logout', {});
         } catch (err) { } // ignore if auth controller is missing
-        localStorage.removeItem('auth_token');
+        localStorage.clear();
         window.router.navigate('/login');
     }
 });
