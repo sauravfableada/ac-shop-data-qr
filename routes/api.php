@@ -29,6 +29,7 @@ Route::middleware('auth:api')->group(function () {
     // AC Units
     Route::get('/ac-units/next-code', [\App\Http\Controllers\AcUnitController::class, 'getNextCode']);
     Route::post('/ac-units/extract-details', [\App\Http\Controllers\AcUnitController::class, 'extractDetails']);
+    Route::post('/ac-units/mark-qr-printed', [\App\Http\Controllers\AcUnitController::class, 'markQrPrinted']);
     Route::get('/ac-units', [\App\Http\Controllers\AcUnitController::class, 'index'])->middleware('permission:ac.view');
     Route::post('/ac-units', [\App\Http\Controllers\AcUnitController::class, 'store'])->middleware('permission:ac.create');
     Route::get('/ac-units/{ac_unit}', [\App\Http\Controllers\AcUnitController::class, 'show'])->middleware('permission:ac.view');

@@ -47,6 +47,7 @@
     
     <!-- External Libraries -->
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
     <!-- Views -->
     <script src="{{ public_asset('assets/js/views/LoginView.js') }}?v={{ time() }}"></script>

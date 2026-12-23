@@ -13,6 +13,18 @@ class AcUnitController extends Controller
 {
     use ApiResponse;
 
+    public function markQrPrinted(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        AcUnit::whereIn('id', $data['ids'])->update(['is_qr_printed' => true]);
+
+        return $this->success(['updated' => count($data['ids'])], 'QR print status updated.');
+    }
+
     public function assignCustomer(Request $request, AcUnit $ac_unit)
     {
         $request->merge([

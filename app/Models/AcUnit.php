@@ -16,11 +16,12 @@ class AcUnit extends Model
         'capacity', 'inverter_type', 'installation_date', 'purchase_date',
         'warranty_start_date', 'warranty_end_date', 'installation_location',
         'floor', 'room', 'indoor_unit_number', 'outdoor_unit_number',
-        'current_condition', 'status', 'notes', 'images'
+        'current_condition', 'status', 'notes', 'images', 'is_qr_printed'
     ];
 
     protected $casts = [
         'images' => 'array',
+        'is_qr_printed' => 'boolean',
     ];
 
     public function customer()
