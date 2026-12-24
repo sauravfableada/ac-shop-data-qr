@@ -121,8 +121,9 @@ window.ServiceForm = {
             `<option value="${ac.id}" ${(Array.isArray(service.ac_unit_ids) && service.ac_unit_ids.map(String).includes(String(ac.id))) || service.ac_unit_id == ac.id ? 'selected' : ''}>${ac.ac_code} - ${ac.customer ? ac.customer.full_name : ''}</option>`
         ).join('');
 
+        const selectedServiceTypes = (service.service_type || '').split(',').map(s => s.trim()).filter(Boolean);
         const serviceTypeOptions = serviceTypes.map(m =>
-            `<option value="${m.name}" ${service.service_type === m.name ? 'selected' : ''}>${m.name}</option>`
+            `<option value="${m.name}" ${selectedServiceTypes.includes(m.name) ? 'selected' : ''}>${m.name}</option>`
         ).join('');
 
         const acTypeOptions = acTypes.map(m =>
@@ -181,8 +182,7 @@ window.ServiceForm = {
                                 <label style="font-weight: 500; font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Service Type <span style="color: red;">*</span></label>
                                 <button type="button" onclick="window.ServiceForm.openMasterModal('service_type')" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
                             </div>
-                            <select id="serviceTypeSelect" name="service_type" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
-                                <option value="">Select Service Type</option>
+                            <select id="serviceTypeSelect" name="service_type" multiple required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                 ${serviceTypeOptions}
                             </select>
                             <div id="err_service_type" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
@@ -471,6 +471,9 @@ window.ServiceForm = {
                 
                 window.serviceTypeChoices = new Choices(document.getElementById('serviceTypeSelect'), {
                     searchEnabled: true,
+                    removeItemButton: true,
+                    placeholder: true,
+                    placeholderValue: 'Select Service Type(s)',
                     itemSelectText: '',
                     shouldSort: false
                 });
@@ -515,8 +518,12 @@ window.ServiceForm = {
             valid = false;
         }
 
-        if (!typeEl.value) {
-            typeEl.style.borderColor = '#ef4444';
+        if (!typeEl || typeEl.selectedOptions.length === 0) {
+            if (typeEl && typeEl.parentElement.querySelector('.choices')) {
+                typeEl.parentElement.querySelector('.choices').style.border = '1px solid #ef4444';
+            } else if (typeEl) {
+                typeEl.style.borderColor = '#ef4444';
+            }
             document.getElementById('err_service_type').innerText = 'Service type is required.';
             document.getElementById('err_service_type').style.display = 'block';
             valid = false;
@@ -772,7 +779,10 @@ window.ServiceForm = {
             }
         }
 
-        // Clear previous error styles
+        const serviceTypeEl = document.getElementById('serviceTypeSelect');
+        if (serviceTypeEl) {
+            data.service_type = Array.from(serviceTypeEl.selectedOptions).map(o => o.value).filter(Boolean).join(', ');
+        }
         form.querySelectorAll('input, select, textarea').forEach(input => {
             input.style.borderColor = 'var(--border-glass)';
         });
