@@ -304,19 +304,22 @@ window.ServiceView = {
 
                     <div class="row" style="margin-top:10px;"><div class="field"><span class="lbl">Work Type:</span><span class="line">${srv.work_type || 'Service / Repair / Installation'}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Payment:</span><span class="line">${Number(srv.total_amount || 0) > 0 ? 'Chargeable' : 'Free'}</span></div></div>
+                    ${(Number(srv.labor_charge || 0) > 0 || Number(srv.parts_charge || 0) > 0) ? `
                     <div class="row">
-                        <div class="field"><span class="lbl">Labor / Service Charge:</span><span class="line">${srv.labor_charge || '0.00'}</span></div>
-                        <div class="field"><span class="lbl">Spare Parts Charge:</span><span class="line">${srv.parts_charge || '0.00'}</span></div>
-                    </div>
+                        ${Number(srv.labor_charge || 0) > 0 ? `<div class="field"><span class="lbl">Labor / Service Charge:</span><span class="line">${srv.labor_charge}</span></div>` : ''}
+                        ${Number(srv.parts_charge || 0) > 0 ? `<div class="field"><span class="lbl">Spare Parts Charge:</span><span class="line">${srv.parts_charge}</span></div>` : ''}
+                    </div>` : ''}
+                    ${(Number(srv.copper_pipe_charge || 0) > 0 || Number(srv.miter_charge || 0) > 0) ? `
                     <div class="row">
-                        <div class="field"><span class="lbl">Copper Pipe Foot:</span><span class="line">${srv.copper_pipe_charge || '0.00'}</span></div>
-                        <div class="field"><span class="lbl">Copper Pipe Foot Price:</span><span class="line">${srv.miter_charge || '0.00'}</span></div>
-                    </div>
+                        ${Number(srv.copper_pipe_charge || 0) > 0 ? `<div class="field"><span class="lbl">Copper Pipe Foot:</span><span class="line">${srv.copper_pipe_charge}</span></div>` : ''}
+                        ${Number(srv.miter_charge || 0) > 0 ? `<div class="field"><span class="lbl">Copper Pipe Foot Price:</span><span class="line">${srv.miter_charge}</span></div>` : ''}
+                    </div>` : ''}
+                    ${(Number(srv.drain_pipe_foot || 0) > 0 || Number(srv.drain_pipe_price || 0) > 0) ? `
                     <div class="row">
-                        <div class="field"><span class="lbl">Drain Pipe:</span><span class="line">${srv.drain_pipe_foot || '0.00'}</span></div>
-                        <div class="field"><span class="lbl">Drain Pipe Price:</span><span class="line">${srv.drain_pipe_price || '0.00'}</span></div>
-                    </div>
-                    <div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount ?? ''}</span></div></div>
+                        ${Number(srv.drain_pipe_foot || 0) > 0 ? `<div class="field"><span class="lbl">Drain Pipe:</span><span class="line">${srv.drain_pipe_foot}</span></div>` : ''}
+                        ${Number(srv.drain_pipe_price || 0) > 0 ? `<div class="field"><span class="lbl">Drain Pipe Price:</span><span class="line">${srv.drain_pipe_price}</span></div>` : ''}
+                    </div>` : ''}
+                    ${Number(srv.total_amount || 0) > 0 ? `<div class="row"><div class="field"><span class="lbl">Amount:</span><span class="line">${srv.total_amount}</span></div></div>` : ''}
                     <div class="row"><div class="field"><span class="lbl">Engineer's Remark:</span><span class="line">${srv.engineer_remark || srv.notes || ''}</span></div></div>
                     <div class="row"><div class="field"><span class="lbl">Engineer's Signature:</span>${(srv.technician?.signature || srv.creator?.signature) ? `<img class="sig-img" src="${srv.technician?.signature || srv.creator?.signature}" alt="Engineer Signature">` : '<span class="line"></span>'}</div></div>
 

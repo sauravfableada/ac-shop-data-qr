@@ -90,22 +90,30 @@
 
         <table class="row-tbl" style="margin-top:8px;"><tr><td class="lbl">Work Type:</td><td class="line">{{ $srv->work_type ?? 'Service / Repair / Installation' }}</td></tr></table>
         <table class="row-tbl"><tr><td class="lbl">Payment:</td><td class="line">{{ ((float)($srv->total_amount ?? 0)) > 0 ? 'Chargeable' : 'Free' }}</td></tr></table>
+        @if((float)($srv->labor_charge ?? 0) > 0 || (float)($srv->parts_charge ?? 0) > 0)
         <table class="row-tbl"><tr>
-            <td class="lbl">Labor / Service Charge:</td><td class="line" style="width:28%;">{{ $srv->labor_charge ?? '0.00' }}</td>
-            <td style="width:12px;"></td>
-            <td class="lbl">Spare Parts Charge:</td><td class="line">{{ $srv->parts_charge ?? '0.00' }}</td>
+            @if((float)($srv->labor_charge ?? 0) > 0)<td class="lbl">Labor / Service Charge:</td><td class="line" style="width:28%;">{{ $srv->labor_charge }}</td>@endif
+            @if((float)($srv->labor_charge ?? 0) > 0 && (float)($srv->parts_charge ?? 0) > 0)<td style="width:12px;"></td>@endif
+            @if((float)($srv->parts_charge ?? 0) > 0)<td class="lbl">Spare Parts Charge:</td><td class="line">{{ $srv->parts_charge }}</td>@endif
         </tr></table>
+        @endif
+        @if((float)($srv->copper_pipe_charge ?? 0) > 0 || (float)($srv->miter_charge ?? 0) > 0)
         <table class="row-tbl"><tr>
-            <td class="lbl">Copper Pipe Foot:</td><td class="line" style="width:28%;">{{ $srv->copper_pipe_charge ?? '0.00' }}</td>
-            <td style="width:12px;"></td>
-            <td class="lbl">Copper Pipe Foot Price:</td><td class="line">{{ $srv->miter_charge ?? '0.00' }}</td>
+            @if((float)($srv->copper_pipe_charge ?? 0) > 0)<td class="lbl">Copper Pipe Foot:</td><td class="line" style="width:28%;">{{ $srv->copper_pipe_charge }}</td>@endif
+            @if((float)($srv->copper_pipe_charge ?? 0) > 0 && (float)($srv->miter_charge ?? 0) > 0)<td style="width:12px;"></td>@endif
+            @if((float)($srv->miter_charge ?? 0) > 0)<td class="lbl">Copper Pipe Foot Price:</td><td class="line">{{ $srv->miter_charge }}</td>@endif
         </tr></table>
+        @endif
+        @if((float)($srv->drain_pipe_foot ?? 0) > 0 || (float)($srv->drain_pipe_price ?? 0) > 0)
         <table class="row-tbl"><tr>
-            <td class="lbl">Drain Pipe:</td><td class="line" style="width:28%;">{{ $srv->drain_pipe_foot ?? '0.00' }}</td>
-            <td style="width:12px;"></td>
-            <td class="lbl">Drain Pipe Price:</td><td class="line">{{ $srv->drain_pipe_price ?? '0.00' }}</td>
+            @if((float)($srv->drain_pipe_foot ?? 0) > 0)<td class="lbl">Drain Pipe:</td><td class="line" style="width:28%;">{{ $srv->drain_pipe_foot }}</td>@endif
+            @if((float)($srv->drain_pipe_foot ?? 0) > 0 && (float)($srv->drain_pipe_price ?? 0) > 0)<td style="width:12px;"></td>@endif
+            @if((float)($srv->drain_pipe_price ?? 0) > 0)<td class="lbl">Drain Pipe Price:</td><td class="line">{{ $srv->drain_pipe_price }}</td>@endif
         </tr></table>
-        <table class="row-tbl"><tr><td class="lbl">Amount:</td><td class="line">{{ $srv->total_amount ?? '' }}</td></tr></table>
+        @endif
+        @if((float)($srv->total_amount ?? 0) > 0)
+        <table class="row-tbl"><tr><td class="lbl">Amount:</td><td class="line">{{ $srv->total_amount }}</td></tr></table>
+        @endif
         <table class="row-tbl"><tr><td class="lbl">Engineer's Remark:</td><td class="line">{{ $srv->engineer_remark ?? '' }}</td></tr></table>
         <table class="row-tbl"><tr><td class="lbl">Engineer's Signature:</td><td>@if($engSig)<img class="sig-img" src="{{ $engSig }}" alt="Engineer Signature">@else<div class="line"></div>@endif</td></tr></table>
 

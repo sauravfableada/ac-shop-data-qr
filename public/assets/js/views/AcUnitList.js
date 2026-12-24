@@ -902,13 +902,9 @@ window.AcUnitList = {
                             <input type="radio" name="bulkPrintMode" value="all" checked onchange="document.getElementById('bulkRangeInputs').style.display='none'">
                             Print All QR Codes
                         </label>
-                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; font-weight: 600;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
                             <input type="radio" name="bulkPrintMode" value="id_range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkFromLabel').textContent='From ID'; document.getElementById('bulkToLabel').textContent='To ID'; document.getElementById('bulkPrintFrom').placeholder='e.g. 1'; document.getElementById('bulkPrintTo').placeholder='e.g. 500';">
                             ID Range (e.g. 1 to 500)
-                        </label>
-                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
-                            <input type="radio" name="bulkPrintMode" value="range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkFromLabel').textContent='From Serial No.'; document.getElementById('bulkToLabel').textContent='To Serial No.'; document.getElementById('bulkPrintFrom').placeholder='e.g. 420'; document.getElementById('bulkPrintTo').placeholder='e.g. 428';">
-                            Serial No. Range (e.g. 420 to 428)
                         </label>
                     </div>
                     <div id="bulkRangeInputs" style="display: none; gap: 10px; align-items: center; margin-bottom: 12px;">
