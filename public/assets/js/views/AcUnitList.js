@@ -42,7 +42,7 @@ window.AcUnitList = {
             const codeText = codeType === 'barcode' ? 'Barcode' : 'QR';
 
             if (!state.acUnits.length) {
-                return `<tr><td colspan="8" style="padding: 16px; text-align: center; color: var(--text-muted);">No AC Units found</td></tr>`;
+                return `<tr><td colspan="9" style="padding: 16px; text-align: center; color: var(--text-muted);">No AC Units found</td></tr>`;
             }
 
             return state.acUnits.map(ac => {
@@ -50,6 +50,7 @@ window.AcUnitList = {
                 return `
                 <tr style="border-bottom: 1px solid var(--border-glass);">
                     <td style="padding: 16px; width: 40px;"><input type="checkbox" class="ac-row-checkbox" value="${ac.id}" ${window.AcUnitList._selectedIds.has(String(ac.id)) ? 'checked' : ''} style="width: 16px; height: 16px; cursor: pointer;"></td>
+                    <td style="padding: 16px; font-size: 14px; font-weight: 700; color: #475569;">#${ac.id}</td>
                     <td style="padding: 16px; font-size: 14px; font-weight: 600; color: var(--text-main);">${ac.ac_code} <span class="qr-print-badge" data-ac-id="${ac.id}" style="margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: ${isPrinted ? '#dcfce7' : '#fef3c7'}; color: ${isPrinted ? '#166534' : '#92400e'};">${isPrinted ? 'Printed' : 'Pending'}</span></td>
                     <td class="hide-on-mobile" style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.brand || '-'} ${ac.model || ''}</td>
                     <td style="padding: 16px; font-size: 14px; color: var(--text-muted);">${ac.customer ? ac.customer.full_name : '--'}</td>
@@ -224,6 +225,7 @@ window.AcUnitList = {
                                 <thead>
                                     <tr style="border-bottom: 2px solid var(--border-glass); color: var(--text-muted); font-size: 12px; text-transform: uppercase; font-weight: 700;">
                                         <th style="padding: 12px 16px; width: 40px;"><input type="checkbox" id="selectAllAcCheckbox" title="Select All" style="width: 16px; height: 16px; cursor: pointer;"></th>
+                                        <th style="padding: 12px 16px;">ID</th>
                                         <th style="padding: 12px 16px;">Serial No</th>
                                         <th class="hide-on-mobile" style="padding: 12px 16px;">Brand/Model</th>
                                         <th style="padding: 12px 16px;">Customer</th>
@@ -900,19 +902,23 @@ window.AcUnitList = {
                             <input type="radio" name="bulkPrintMode" value="all" checked onchange="document.getElementById('bulkRangeInputs').style.display='none'">
                             Print All QR Codes
                         </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; font-weight: 600;">
+                            <input type="radio" name="bulkPrintMode" value="id_range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkFromLabel').textContent='From ID'; document.getElementById('bulkToLabel').textContent='To ID'; document.getElementById('bulkPrintFrom').placeholder='e.g. 1'; document.getElementById('bulkPrintTo').placeholder='e.g. 500';">
+                            ID Range (e.g. 1 to 500)
+                        </label>
                         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
-                            <input type="radio" name="bulkPrintMode" value="range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'">
+                            <input type="radio" name="bulkPrintMode" value="range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkFromLabel').textContent='From Serial No.'; document.getElementById('bulkToLabel').textContent='To Serial No.'; document.getElementById('bulkPrintFrom').placeholder='e.g. 420'; document.getElementById('bulkPrintTo').placeholder='e.g. 428';">
                             Serial No. Range (e.g. 420 to 428)
                         </label>
                     </div>
                     <div id="bulkRangeInputs" style="display: none; gap: 10px; align-items: center; margin-bottom: 12px;">
                         <div style="flex: 1;">
-                            <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">From Serial No.</label>
-                            <input type="text" id="bulkPrintFrom" placeholder="e.g. 420" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                            <label id="bulkFromLabel" style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">From ID</label>
+                            <input type="text" id="bulkPrintFrom" placeholder="e.g. 1" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
                         </div>
                         <div style="flex: 1;">
-                            <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">To Serial No.</label>
-                            <input type="text" id="bulkPrintTo" placeholder="e.g. 428" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                            <label id="bulkToLabel" style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">To ID</label>
+                            <input type="text" id="bulkPrintTo" placeholder="e.g. 500" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
                         </div>
                     </div>
                     <p style="font-size: 12px; color: #64748b; margin: 0;">
@@ -927,8 +933,12 @@ window.AcUnitList = {
                 const mode = document.querySelector('input[name="bulkPrintMode"]:checked')?.value || 'all';
                 const from = (document.getElementById('bulkPrintFrom')?.value || '').trim();
                 const to = (document.getElementById('bulkPrintTo')?.value || '').trim();
-                if (mode === 'range' && (!from || !to)) {
-                    Swal.showValidationMessage('Please enter both From and To Serial No.');
+                if ((mode === 'range' || mode === 'id_range') && (!from || !to)) {
+                    Swal.showValidationMessage('Please enter both From and To values.');
+                    return false;
+                }
+                if (mode === 'id_range' && (!/^\d+$/.test(from) || !/^\d+$/.test(to) || Number(to) < Number(from))) {
+                    Swal.showValidationMessage('Please enter valid numeric IDs (To ID >= From ID).');
                     return false;
                 }
                 if (mode === 'range' && /^\d+$/.test(from) && /^\d+$/.test(to) && Number(to) < Number(from)) {
@@ -984,7 +994,11 @@ window.AcUnitList = {
         }
 
         let targetUnits = allUnits;
-        if (mode === 'range') {
+        if (mode === 'id_range') {
+            const fromId = Number(fromSerial);
+            const toId = Number(toSerial);
+            targetUnits = allUnits.filter(ac => Number(ac.id) >= fromId && Number(ac.id) <= toId);
+        } else if (mode === 'range') {
             const isNumericRange = /^\d+$/.test(fromSerial) && /^\d+$/.test(toSerial);
             const fromNum = Number(fromSerial);
             const toNum = Number(toSerial);
