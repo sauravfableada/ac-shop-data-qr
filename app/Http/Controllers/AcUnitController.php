@@ -25,6 +25,54 @@ class AcUnitController extends Controller
         return $this->success(['updated' => count($data['ids'])], 'QR print status updated.');
     }
 
+    public function bulkCreate(Request $request)
+    {
+        $data = $request->validate([
+            'count' => 'required|integer|min:1|max:5000',
+        ]);
+
+        $count = (int) $data['count'];
+        $userId = $request->user()->id;
+        $now = now();
+
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($count, $userId, $now) {
+            $createdIds = [];
+            for ($i = 0; $i < $count; $i++) {
+                $unit = AcUnit::create([
+                    'ac_code' => 'TMP-' . Str::uuid(),
+                    'status' => 'active',
+                    'created_by' => $userId,
+                    'updated_by' => $userId,
+                ]);
+                $createdIds[] = $unit->id;
+            }
+
+            // Set Serial No (ac_code) equal to the auto-increment ID
+            \Illuminate\Support\Facades\DB::table('ac_units')
+                ->whereIn('id', $createdIds)
+                ->update(['ac_code' => \Illuminate\Support\Facades\DB::raw('CAST(id AS CHAR)')]);
+
+            $qrRows = array_map(fn ($id) => [
+                'ac_unit_id' => $id,
+                'token' => (string) Str::uuid(),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], $createdIds);
+
+            foreach (array_chunk($qrRows, 500) as $chunk) {
+                \App\Models\AcQrCode::insert($chunk);
+            }
+
+            return [
+                'created' => count($createdIds),
+                'from_id' => min($createdIds),
+                'to_id' => max($createdIds),
+            ];
+        });
+
+        return $this->success($result, "{$result['created']} QR entries created (#{$result['from_id']} to #{$result['to_id']}).");
+    }
+
     public function assignCustomer(Request $request, AcUnit $ac_unit)
     {
         $request->merge([
