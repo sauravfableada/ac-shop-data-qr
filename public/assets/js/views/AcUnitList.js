@@ -169,6 +169,9 @@ window.AcUnitList = {
                             <button id="printBulkQrBtn" onclick="window.AcUnitList.openBulkPrintModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-print"></i> Print All / Range QR
                             </button>
+                            <button id="bulkCreateQrBtn" onclick="window.AcUnitList.openBulkCreateModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #0d9488; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
+                                <i class="fa-solid fa-layer-group"></i> Bulk Create QR
+                            </button>
                             <button class="hide-on-mobile" onclick="window.router.navigate('/scanner')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                                 <i class="fa-solid ${codeIcon}"></i> Scan ${codeType === 'barcode' ? 'Barcode' : 'QR'}
                             </button>
@@ -890,6 +893,54 @@ window.AcUnitList = {
         if (numericIds.length) {
             window.api.post('/ac-units/mark-qr-printed', { ids: numericIds }).catch(() => {});
         }
+    },
+
+    openBulkCreateModal: () => {
+        Swal.fire({
+            title: 'Bulk Create QR Entries',
+            html: `
+                <div style="text-align: left; font-size: 14px; color: #334155;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">How many QR entries to create?</label>
+                    <input type="number" id="bulkCreateCount" value="100" min="1" max="5000" placeholder="e.g. 100 or 1500" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin-bottom: 10px;">
+                    <p style="font-size: 12px; color: #64748b; margin: 0;">
+                        Each new entry will get an auto ID and its Serial No will be set to the same ID (up to 5,000 at once).
+                    </p>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fa-solid fa-plus"></i> Create',
+            confirmButtonColor: '#0d9488',
+            showLoaderOnConfirm: true,
+            preConfirm: async () => {
+                const count = parseInt(document.getElementById('bulkCreateCount')?.value || '0', 10);
+                if (isNaN(count) || count < 1 || count > 5000) {
+                    Swal.showValidationMessage('Please enter a number between 1 and 5000.');
+                    return false;
+                }
+                try {
+                    const res = await window.api.post('/ac-units/bulk-create', { count });
+                    if (!res.success) {
+                        Swal.showValidationMessage(res.message || 'Failed to create QR entries.');
+                        return false;
+                    }
+                    return res.data;
+                } catch (e) {
+                    Swal.showValidationMessage('Failed to create QR entries.');
+                    return false;
+                }
+            },
+            allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+            if (result.isConfirmed && result.value) {
+                const d = result.value;
+                window.showToast(`Created ${d.created} QR entries (#${d.from_id} to #${d.to_id})`, 'success');
+                if (typeof window.AcUnitList.loadData === 'function') {
+                    window.AcUnitList.loadData();
+                } else {
+                    window.router.navigate('/ac-units');
+                }
+            }
+        });
     },
 
     openBulkPrintModal: () => {
