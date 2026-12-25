@@ -169,9 +169,6 @@ window.AcUnitList = {
                             <button id="printBulkQrBtn" onclick="window.AcUnitList.openBulkPrintModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-print"></i> Print All / Range QR
                             </button>
-                            <button id="bulkCreateQrBtn" onclick="window.AcUnitList.openBulkCreateModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #0d9488; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
-                                <i class="fa-solid fa-layer-group"></i> Bulk Create QR
-                            </button>
                             <button class="hide-on-mobile" onclick="window.router.navigate('/scanner')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                                 <i class="fa-solid ${codeIcon}"></i> Scan ${codeType === 'barcode' ? 'Barcode' : 'QR'}
                             </button>
@@ -493,8 +490,6 @@ window.AcUnitList = {
                 : `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${token}`;
 
             printWindow.document.open();
-        window.AcUnitList.markQrPrinted(printedIds);
-            window.AcUnitList.markQrPrinted(ac.id);
             printWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
@@ -558,9 +553,24 @@ window.AcUnitList = {
                 </html>
             `);
             printWindow.document.close();
+            Swal.fire({
+                title: 'Confirm Print',
+                text: 'Did you complete printing this QR code?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Print Done',
+                confirmButtonColor: '#16a34a',
+                cancelButtonText: 'Cancel'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    window.AcUnitList.markQrPrinted(ac.id);
+                    window.showToast('Marked as Printed', 'success');
+                }
+            });
         } catch (err) {
+            console.error('Print error:', err);
             if (printWindow) printWindow.close();
-            window.showToast('Error generating print view', 'error');
+            window.showToast('Error generating print view: ' + (err?.message || 'Unknown error'), 'error');
         }
     },
 
@@ -656,8 +666,6 @@ window.AcUnitList = {
             `).join('');
 
             printWindow.document.open();
-        window.AcUnitList.markQrPrinted(printedIds);
-            window.AcUnitList.markQrPrinted(ac.id);
             printWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
@@ -770,7 +778,7 @@ window.AcUnitList = {
             if (settingsRes.success && settingsRes.data?.code_type) {
                 codeType = settingsRes.data.code_type;
             }
-        } catch (e) {}
+        } catch (e) { }
 
         const logoUrl = window.appSettings?.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
         const cardsHtml = [];
@@ -789,7 +797,7 @@ window.AcUnitList = {
                         <img class="qr" src="${qrImgUrl}" alt="QR Code">
                     </div>
                 `);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (!cardsHtml.length) {
@@ -799,7 +807,6 @@ window.AcUnitList = {
         }
 
         printWindow.document.open();
-        window.AcUnitList.markQrPrinted(printedIds);
         printWindow.document.write(`
             <!DOCTYPE html>
             <html>
@@ -807,22 +814,23 @@ window.AcUnitList = {
                 <title>QR Codes PDF</title>
                 <style>
                     @page {
-                        size: A4;
-                        margin: 6mm;
+                        margin: 2mm;
                     }
                     * { margin: 0; padding: 0; box-sizing: border-box; }
                     body { font-family: 'Segoe UI', sans-serif; background: #fff; padding: 0; }
                     .grid {
                         display: grid;
-                        grid-template-columns: repeat(6, 1fr);
-                        gap: 4px;
+                        grid-template-columns: repeat(${cols}, ${cardW}in);
+                        gap: 1px;
+                        justify-content: center;
                     }
                     .card {
                         border: 1px dashed #cbd5e1;
-                        border-radius: 6px;
+                        border-radius: 4px;
                         padding: 4px;
                         text-align: center;
-                        height: 33mm;
+                        width: ${cardW}in;
+                        height: ${cardH}in;
                         display: flex;
                         flex-direction: column;
                         justify-content: center;
@@ -879,7 +887,7 @@ window.AcUnitList = {
         });
         try {
             localStorage.setItem('ac_qr_printed_ids', JSON.stringify(Array.from(set)));
-        } catch (e) {}
+        } catch (e) { }
 
         list.forEach(id => {
             document.querySelectorAll(`.qr-print-badge[data-ac-id="${id}"]`).forEach(el => {
@@ -891,7 +899,7 @@ window.AcUnitList = {
 
         const numericIds = list.map(id => Number(id)).filter(id => !isNaN(id) && id > 0);
         if (numericIds.length) {
-            window.api.post('/ac-units/mark-qr-printed', { ids: numericIds }).catch(() => {});
+            window.api.post('/ac-units/mark-qr-printed', { ids: numericIds }).catch(() => { });
         }
     },
 
@@ -908,7 +916,7 @@ window.AcUnitList = {
                 </div>
             `,
             showCancelButton: true,
-            confirmButtonText: '<i class="fa-solid fa-plus"></i> Create',
+            confirmButtonText: '<i class="fa-solid fa-print"></i> Create & Print',
             confirmButtonColor: '#0d9488',
             showLoaderOnConfirm: true,
             preConfirm: async () => {
@@ -939,6 +947,7 @@ window.AcUnitList = {
                 } else {
                     window.router.navigate('/ac-units');
                 }
+                window.AcUnitList.printBulkQr('id_range', d.from_id, d.to_id);
             }
         });
     },
@@ -950,12 +959,16 @@ window.AcUnitList = {
                 <div style="text-align: left; font-size: 14px; color: #334155;">
                     <div style="margin-bottom: 14px;">
                         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; font-weight: 600;">
-                            <input type="radio" name="bulkPrintMode" value="all" checked onchange="document.getElementById('bulkRangeInputs').style.display='none'">
+                            <input type="radio" name="bulkPrintMode" value="all" checked onchange="document.getElementById('bulkRangeInputs').style.display='none'; document.getElementById('bulkCreateInlineInput').style.display='none';">
                             Print All QR Codes
                         </label>
-                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
-                            <input type="radio" name="bulkPrintMode" value="id_range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkFromLabel').textContent='From ID'; document.getElementById('bulkToLabel').textContent='To ID'; document.getElementById('bulkPrintFrom').placeholder='e.g. 1'; document.getElementById('bulkPrintTo').placeholder='e.g. 500';">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; font-weight: 600;">
+                            <input type="radio" name="bulkPrintMode" value="id_range" onchange="document.getElementById('bulkRangeInputs').style.display='flex'; document.getElementById('bulkCreateInlineInput').style.display='none'; document.getElementById('bulkFromLabel').textContent='From ID'; document.getElementById('bulkToLabel').textContent='To ID'; document.getElementById('bulkPrintFrom').placeholder='e.g. 1'; document.getElementById('bulkPrintTo').placeholder='e.g. 500';">
                             ID Range (e.g. 1 to 500)
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                            <input type="radio" name="bulkPrintMode" value="bulk_create" onchange="document.getElementById('bulkRangeInputs').style.display='none'; document.getElementById('bulkCreateInlineInput').style.display='block';">
+                            Bulk Create & Print New QR
                         </label>
                     </div>
                     <div id="bulkRangeInputs" style="display: none; gap: 10px; align-items: center; margin-bottom: 12px;">
@@ -968,6 +981,24 @@ window.AcUnitList = {
                             <input type="text" id="bulkPrintTo" placeholder="e.g. 500" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
                         </div>
                     </div>
+                    <div id="bulkCreateInlineInput" style="display: none; margin-bottom: 12px;">
+                        <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">How many QR entries to create? (1 to 10,000)</label>
+                        <input type="number" id="bulkCreateInlineCount" value="100" min="1" max="10000" placeholder="e.g. 100 or 10000" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">Columns</label>
+                            <input type="number" id="bulkPrintCols" value="7" min="1" max="20" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">Width (in)</label>
+                            <input type="number" id="bulkPrintWidth" value="1" min="0.5" max="10" step="0.1" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; color: #64748b; margin-bottom: 4px;">Height (in)</label>
+                            <input type="number" id="bulkPrintHeight" value="1" min="0.5" max="10" step="0.1" style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                        </div>
+                    </div>
                     <p style="font-size: 12px; color: #64748b; margin: 0;">
                         Supports 2000+ QR codes. Cards are generated locally in batches for fast printing.
                     </p>
@@ -976,8 +1007,31 @@ window.AcUnitList = {
             showCancelButton: true,
             confirmButtonText: '<i class="fa-solid fa-print"></i> Print',
             confirmButtonColor: '#2563eb',
-            preConfirm: () => {
+            showLoaderOnConfirm: true,
+            preConfirm: async () => {
                 const mode = document.querySelector('input[name="bulkPrintMode"]:checked')?.value || 'all';
+                const cols = Math.max(1, parseInt(document.getElementById('bulkPrintCols')?.value || '7', 10) || 7);
+                const cardW = Math.max(0.5, parseFloat(document.getElementById('bulkPrintWidth')?.value || '1') || 1);
+                const cardH = Math.max(0.5, parseFloat(document.getElementById('bulkPrintHeight')?.value || '1') || 1);
+                const layout = { cols, cardW, cardH };
+                if (mode === 'bulk_create') {
+                    const count = parseInt(document.getElementById('bulkCreateInlineCount')?.value || '0', 10);
+                    if (isNaN(count) || count < 1 || count > 10000) {
+                        Swal.showValidationMessage('Please enter a number between 1 and 10000.');
+                        return false;
+                    }
+                    try {
+                        const res = await window.api.post('/ac-units/bulk-create', { count });
+                        if (!res.success) {
+                            Swal.showValidationMessage(res.message || 'Failed to create QR entries.');
+                            return false;
+                        }
+                        return { mode: 'bulk_create', createdData: res.data, layout };
+                    } catch (e) {
+                        Swal.showValidationMessage('Failed to create QR entries.');
+                        return false;
+                    }
+                }
                 const from = (document.getElementById('bulkPrintFrom')?.value || '').trim();
                 const to = (document.getElementById('bulkPrintTo')?.value || '').trim();
                 if ((mode === 'range' || mode === 'id_range') && (!from || !to)) {
@@ -992,16 +1046,28 @@ window.AcUnitList = {
                     Swal.showValidationMessage('To Serial No. must be greater than or equal to From Serial No.');
                     return false;
                 }
-                return { mode, from, to };
+                return { mode, from, to, layout };
             }
         }).then((result) => {
             if (result.isConfirmed && result.value) {
-                window.AcUnitList.printBulkQr(result.value.mode, result.value.from, result.value.to);
+                if (result.value.mode === 'bulk_create' && result.value.createdData) {
+                    const d = result.value.createdData;
+                    window.showToast(`Created ${d.created} QR entries (#${d.from_id} to #${d.to_id})`, 'success');
+                    if (typeof window.AcUnitList.loadData === 'function') {
+                        window.AcUnitList.loadData();
+                    }
+                    window.AcUnitList.printBulkQr('id_range', d.from_id, d.to_id, result.value.layout);
+                } else {
+                    window.AcUnitList.printBulkQr(result.value.mode, result.value.from, result.value.to, result.value.layout);
+                }
             }
         });
     },
 
-    printBulkQr: async (mode, fromSerial = '', toSerial = '') => {
+    printBulkQr: async (mode, fromSerial = '', toSerial = '', layout = { cols: 7, cardW: 1, cardH: 1 }) => {
+        const cols = layout?.cols || 7;
+        const cardW = layout?.cardW || 1;
+        const cardH = layout?.cardH || 1;
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
             window.showToast('Please allow popups to print', 'error');
@@ -1015,7 +1081,7 @@ window.AcUnitList = {
             if (settingsRes.success && settingsRes.data?.code_type) {
                 codeType = settingsRes.data.code_type;
             }
-        } catch (e) {}
+        } catch (e) { }
 
         const allUnits = [];
         const perPage = 500;
@@ -1031,7 +1097,7 @@ window.AcUnitList = {
                 if (!res.success || !res.data || !Array.isArray(res.data.data)) break;
 
                 allUnits.push(...res.data.data);
-                lastPage = res.data.last_page || 1;
+                lastPage = res.data.meta?.last_page || res.data.last_page || 1;
                 page++;
             } while (page <= lastPage);
         } catch (e) {
@@ -1109,7 +1175,6 @@ window.AcUnitList = {
         }
 
         printWindow.document.open();
-        window.AcUnitList.markQrPrinted(printedIds);
         printWindow.document.write(`
             <!DOCTYPE html>
             <html>
@@ -1117,22 +1182,23 @@ window.AcUnitList = {
                 <title>Bulk QR Print (${cardsHtml.length} Codes)</title>
                 <style>
                     @page {
-                        size: A4;
-                        margin: 6mm;
+                        margin: 2mm;
                     }
                     * { margin: 0; padding: 0; box-sizing: border-box; }
                     body { font-family: 'Segoe UI', sans-serif; background: #fff; padding: 0; }
                     .grid {
                         display: grid;
-                        grid-template-columns: repeat(6, 1fr);
-                        gap: 4px;
+                        grid-template-columns: repeat(${cols}, ${cardW}in);
+                        gap: 1px;
+                        justify-content: center;
                     }
                     .card {
                         border: 1px dashed #cbd5e1;
-                        border-radius: 6px;
+                        border-radius: 4px;
                         padding: 4px;
                         text-align: center;
-                        height: 33mm;
+                        width: ${cardW}in;
+                        height: ${cardH}in;
                         display: flex;
                         flex-direction: column;
                         justify-content: center;
@@ -1252,7 +1318,7 @@ window.AcUnitList = {
                 const drawW = logoImg.width * ratio;
                 const drawH = logoImg.height * ratio;
                 ctx.drawImage(logoImg, (340 - drawW) / 2, 24, drawW, drawH);
-            } catch (e) {}
+            } catch (e) { }
 
             // Draw Code
             if (codeType === 'barcode') {
