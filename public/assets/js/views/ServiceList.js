@@ -460,19 +460,26 @@ window.ServiceList = {
             }
             const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
             const rows = [
-                ['Service #', 'Customer', 'AC Unit', 'Service Type', 'Date', 'Total Amount', 'Status', 'Payment Status'].map(esc).join(',')
+                ['Service #', 'Date', 'Customer', 'Address', 'Area', 'City', 'AC Unit', 'Service Type', 'Engineer name', 'Total Amount (₹)', 'Payment Type', 'Payment Status', 'Complaint Status'].map(esc).join(',')
             ];
             services.forEach(s => {
                 const sDate = s.service_date ? new Date(s.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                const engName = s.technician ? s.technician.name : (s.creator ? s.creator.name : '');
+                const payType = s.payment_type || s.payment_mode || (Number(s.total_amount || 0) > 0 ? 'Chargeable' : 'Free');
                 rows.push([
                     s.service_number || ('#' + s.id),
+                    sDate,
                     s.customer ? s.customer.full_name : '',
+                    s.customer ? (s.customer.address || '') : '',
+                    s.customer ? (s.customer.area || '') : '',
+                    s.customer ? (s.customer.city || '') : '',
                     s.ac_unit ? s.ac_unit.ac_code : '',
                     s.service_type || '',
-                    sDate,
+                    engName,
                     s.total_amount ?? '0.00',
-                    s.status || '',
-                    s.payment_status || ''
+                    payType,
+                    s.payment_status || '',
+                    s.status || ''
                 ].map(esc).join(','));
             });
             const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -519,18 +526,28 @@ window.ServiceList = {
             const companyGst = s.gst || s.company_gst || '';
             const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-            const tableRows = services.map((srv, idx) => `
+            const tableRows = services.map((srv, idx) => {
+                const engName = srv.technician ? srv.technician.name : (srv.creator ? srv.creator.name : '--');
+                const payType = srv.payment_type || srv.payment_mode || (Number(srv.total_amount || 0) > 0 ? 'Chargeable' : 'Free');
+                return `
                 <tr>
                     <td>${idx + 1}</td>
                     <td>${srv.service_number || ('#' + srv.id)}</td>
                     <td>${srv.service_date ? new Date(srv.service_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '--'}</td>
                     <td>${srv.customer ? srv.customer.full_name : '--'}</td>
+                    <td>${srv.customer && srv.customer.address ? srv.customer.address : '--'}</td>
+                    <td>${srv.customer && srv.customer.area ? srv.customer.area : '--'}</td>
+                    <td>${srv.customer && srv.customer.city ? srv.customer.city : '--'}</td>
                     <td>${srv.ac_unit ? srv.ac_unit.ac_code : '--'}</td>
                     <td>${srv.service_type || '--'}</td>
+                    <td>${engName}</td>
                     <td>${srv.total_amount ?? '0.00'}</td>
+                    <td>${payType}</td>
+                    <td>${(srv.payment_status || '--').toUpperCase()}</td>
                     <td>${(srv.status || '--').toUpperCase()}</td>
                 </tr>
-            `).join('');
+                `;
+            }).join('');
 
             printWindow.document.open();
             printWindow.document.write(`
@@ -576,10 +593,16 @@ window.ServiceList = {
                                 <th>Service #</th>
                                 <th>Date</th>
                                 <th>Customer</th>
+                                <th>Address</th>
+                                <th>Area</th>
+                                <th>City</th>
                                 <th>AC Unit</th>
                                 <th>Service Type</th>
-                                <th>Total Amount</th>
-                                <th>Status</th>
+                                <th>Engineer name</th>
+                                <th>Total Amount (₹)</th>
+                                <th>Payment Type</th>
+                                <th>Payment Status</th>
+                                <th>Complaint Status</th>
                             </tr>
                         </thead>
                         <tbody>${tableRows}</tbody>

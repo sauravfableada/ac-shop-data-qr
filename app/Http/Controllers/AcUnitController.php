@@ -28,7 +28,7 @@ class AcUnitController extends Controller
     public function bulkCreate(Request $request)
     {
         $data = $request->validate([
-            'count' => 'required|integer|min:1|max:5000',
+            'count' => 'required|integer|min:1|max:10000',
         ]);
 
         $count = (int) $data['count'];
@@ -47,10 +47,21 @@ class AcUnitController extends Controller
                 $createdIds[] = $unit->id;
             }
 
-            // Set Serial No (ac_code) equal to the auto-increment ID
-            \Illuminate\Support\Facades\DB::table('ac_units')
-                ->whereIn('id', $createdIds)
-                ->update(['ac_code' => \Illuminate\Support\Facades\DB::raw('CAST(id AS CHAR)')]);
+            // Set Serial No (ac_code) equal to the auto-increment ID (fallback if code already exists)
+            $existingCodes = AcUnit::withTrashed()
+                ->whereIn('ac_code', array_map('strval', $createdIds))
+                ->pluck('ac_code')
+                ->flip();
+
+            foreach ($createdIds as $id) {
+                $code = (string) $id;
+                if ($existingCodes->has($code)) {
+                    $code = $id . '-' . Str::upper(Str::random(3));
+                }
+                \Illuminate\Support\Facades\DB::table('ac_units')
+                    ->where('id', $id)
+                    ->update(['ac_code' => $code]);
+            }
 
             $qrRows = array_map(fn ($id) => [
                 'ac_unit_id' => $id,
