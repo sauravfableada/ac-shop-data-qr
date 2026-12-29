@@ -7,6 +7,7 @@ window.MasterList = {
         if (masterType === 'ac_type') title = "AC Type Master";
         if (masterType === 'inverter_type') title = "Inverter Type Master";
         if (masterType === 'service_type') title = "Service Type Master";
+        if (masterType === 'repair_type') title = "Repair Type Master";
 
         const state = {
             search: '',
@@ -37,6 +38,7 @@ window.MasterList = {
                     <tr style="border-bottom: 1px solid var(--border-glass);">
                         <td style="padding: 16px;">${globalIndex}</td>
                         <td style="padding: 16px; font-weight: 500;">${record.name}</td>
+                        ${masterType === 'repair_type' ? `<td style="padding: 16px; font-weight: 600; color: #0f172a;">${record.points ?? 0}</td>` : ''}
                         <td style="padding: 16px;">${statusBadge}</td>
                         <td class="hide-on-mobile" style="padding: 16px; font-size: 12px; color: #64748b;">${record.creator?.name || '-'}</td>
                         <td class="hide-on-mobile" style="padding: 16px; font-size: 12px; color: #64748b;">${record.updater?.name || '-'}</td>
@@ -150,6 +152,7 @@ window.MasterList = {
                                     <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left;">
                                 <th class="hide-on-mobile" style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">#</th>
                                         <th style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">Name</th>
+                                        ${masterType === 'repair_type' ? `<th style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">Points</th>` : ''}
                                         <th style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">Status</th>
                                         <th class="hide-on-mobile" style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">Created By</th>
                                         <th class="hide-on-mobile" style="padding: 16px; color: #475569; font-weight: 600; font-size: 14px;">Updated By</th>
@@ -181,6 +184,11 @@ window.MasterList = {
                                     <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Name <span style="color:red;">*</span></label>
                                     <input type="text" id="masterName" name="name" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
                                     <div id="err_name" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
+                                </div>
+
+                                <div id="masterPointsGroup" style="margin-bottom: 16px; display: ${masterType === 'repair_type' ? 'block' : 'none'};">
+                                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Points</label>
+                                    <input type="number" id="masterPoints" name="points" value="0" min="0" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none;">
                                 </div>
                                 
                                 <div style="margin-bottom: 24px;">
@@ -308,6 +316,7 @@ window.MasterList = {
         window.MasterList.add = () => {
             document.getElementById('masterId').value = '';
             document.getElementById('masterName').value = '';
+            if (document.getElementById('masterPoints')) document.getElementById('masterPoints').value = '0';
             document.getElementById('masterStatus').value = 'active';
             document.getElementById('modalTitle').innerText = 'Add New';
             document.getElementById('err_name').style.display = 'none';
@@ -319,6 +328,7 @@ window.MasterList = {
             if (!record) return;
             document.getElementById('masterId').value = record.id;
             document.getElementById('masterName').value = record.name;
+            if (document.getElementById('masterPoints')) document.getElementById('masterPoints').value = record.points ?? 0;
             document.getElementById('masterStatus').value = record.status;
             document.getElementById('modalTitle').innerText = 'Edit Record';
             document.getElementById('err_name').style.display = 'none';
@@ -336,6 +346,7 @@ window.MasterList = {
             const payload = {
                 type: document.getElementById('masterType').value,
                 name: document.getElementById('masterName').value,
+                points: document.getElementById('masterPoints') ? parseInt(document.getElementById('masterPoints').value || '0', 10) : 0,
                 status: document.getElementById('masterStatus').value
             };
 

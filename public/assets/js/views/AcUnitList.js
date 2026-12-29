@@ -825,8 +825,18 @@ window.AcUnitList = {
                         justify-content: center;
                     }
                     .card {
-                        border: 1px dashed #cbd5e1;
-                        border-radius: 4px;
+                        border: none;
+                        background:
+                            linear-gradient(to right, #94a3b8 1px, transparent 1px) 0 0,
+                            linear-gradient(to bottom, #94a3b8 1px, transparent 1px) 0 0,
+                            linear-gradient(to left, #94a3b8 1px, transparent 1px) 100% 0,
+                            linear-gradient(to bottom, #94a3b8 1px, transparent 1px) 100% 0,
+                            linear-gradient(to right, #94a3b8 1px, transparent 1px) 0 100%,
+                            linear-gradient(to top, #94a3b8 1px, transparent 1px) 0 100%,
+                            linear-gradient(to left, #94a3b8 1px, transparent 1px) 100% 100%,
+                            linear-gradient(to top, #94a3b8 1px, transparent 1px) 100% 100%;
+                        background-repeat: no-repeat;
+                        background-size: 8px 8px;
                         padding: 4px;
                         text-align: center;
                         width: ${cardW}in;
@@ -851,6 +861,19 @@ window.AcUnitList = {
                         object-fit: contain;
                         display: block;
                         margin: 0 auto;
+                        image-rendering: pixelated;
+                        image-rendering: crisp-edges;
+                    }
+                    .card .qr-svg {
+                        width: 72px;
+                        height: 72px;
+                        margin: 0 auto;
+                    }
+                    .card .qr-svg svg {
+                        width: 100%;
+                        height: 100%;
+                        display: block;
+                        shape-rendering: crispEdges;
                     }
                     @media print {
                         body { padding: 0; }
@@ -1144,26 +1167,29 @@ window.AcUnitList = {
             if (!token) continue;
             printedIds.push(ac.id);
 
-            let qrImgSrc = '';
+            let qrHtml = '';
             if (codeType === 'barcode') {
-                qrImgSrc = `https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(ac.ac_code)}&includetext&guardwhitespace`;
+                const qrImgSrc = `https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(ac.ac_code)}&includetext&guardwhitespace`;
+                qrHtml = `<img class="qr" src="${qrImgSrc}" alt="QR Code">`;
             } else if (typeof window.qrcode === 'function') {
                 try {
                     const qr = window.qrcode(0, 'M');
                     qr.addData(token);
                     qr.make();
-                    qrImgSrc = qr.createDataURL(4, 0);
+                    qrHtml = `<div class="qr-svg">${qr.createSvgTag({ scalable: true, margin: 1 })}</div>`;
                 } catch (e) {
-                    qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${token}`;
+                    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${token}`;
+                    qrHtml = `<img class="qr" src="${qrImgSrc}" alt="QR Code">`;
                 }
             } else {
-                qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${token}`;
+                const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${token}`;
+                qrHtml = `<img class="qr" src="${qrImgSrc}" alt="QR Code">`;
             }
 
             cardsHtml.push(`
                 <div class="card">
                     <img class="logo" src="${logoUrl}" alt="Logo">
-                    <img class="qr" src="${qrImgSrc}" alt="QR Code">
+                    ${qrHtml}
                 </div>
             `);
         }
@@ -1193,8 +1219,18 @@ window.AcUnitList = {
                         justify-content: center;
                     }
                     .card {
-                        border: 1px dashed #cbd5e1;
-                        border-radius: 4px;
+                        border: none;
+                        background:
+                            linear-gradient(to right, #94a3b8 1px, transparent 1px) 0 0,
+                            linear-gradient(to bottom, #94a3b8 1px, transparent 1px) 0 0,
+                            linear-gradient(to left, #94a3b8 1px, transparent 1px) 100% 0,
+                            linear-gradient(to bottom, #94a3b8 1px, transparent 1px) 100% 0,
+                            linear-gradient(to right, #94a3b8 1px, transparent 1px) 0 100%,
+                            linear-gradient(to top, #94a3b8 1px, transparent 1px) 0 100%,
+                            linear-gradient(to left, #94a3b8 1px, transparent 1px) 100% 100%,
+                            linear-gradient(to top, #94a3b8 1px, transparent 1px) 100% 100%;
+                        background-repeat: no-repeat;
+                        background-size: 8px 8px;
                         padding: 4px;
                         text-align: center;
                         width: ${cardW}in;
@@ -1219,6 +1255,19 @@ window.AcUnitList = {
                         object-fit: contain;
                         display: block;
                         margin: 0 auto;
+                        image-rendering: pixelated;
+                        image-rendering: crisp-edges;
+                    }
+                    .card .qr-svg {
+                        width: 72px;
+                        height: 72px;
+                        margin: 0 auto;
+                    }
+                    .card .qr-svg svg {
+                        width: 100%;
+                        height: 100%;
+                        display: block;
+                        shape-rendering: crispEdges;
                     }
                     @media print {
                         body { padding: 0; }
@@ -1236,6 +1285,22 @@ window.AcUnitList = {
             </html>
         `);
         printWindow.document.close();
+        setTimeout(() => {
+            Swal.fire({
+                title: 'Confirm Print',
+                text: `Did you complete printing ${printedIds.length} QR code(s)?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Print Done',
+                confirmButtonColor: '#16a34a',
+                cancelButtonText: 'Cancel'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    window.AcUnitList.markQrPrinted(printedIds);
+                    window.showToast(`Marked ${printedIds.length} QR code(s) as Printed`, 'success');
+                }
+            });
+        }, 300);
     },
 
     downloadQrImage: async (id) => {
