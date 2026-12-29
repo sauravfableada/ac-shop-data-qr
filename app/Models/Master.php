@@ -9,7 +9,7 @@ class Master extends Model
     use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $fillable = [
-        'type', 'name', 'status', 'created_by', 'updated_by', 'deleted_by'
+        'type', 'name', 'points', 'status', 'created_by', 'updated_by', 'deleted_by'
     ];
 
     public function creator()

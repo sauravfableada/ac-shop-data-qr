@@ -36,6 +36,15 @@ window.MastersDashboard = {
                         <h3 style="font-size: 18px; color: #0f172a; margin-bottom: 8px;">Service Type Master</h3>
                         <p style="color: #64748b; font-size: 13px;">Manage service types</p>
                     </div>
+
+                    <!-- Repair Type Master -->
+                    <div class="glass-panel master-card" onclick="window.router.navigate('/masters/repair_type')" style="background: #ffffff; padding: 32px; border-radius: 12px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">
+                        <div style="width: 64px; height: 64px; margin: 0 auto 16px auto; border-radius: 50%; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #8b5cf6; font-size: 28px;">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <h3 style="font-size: 18px; color: #0f172a; margin-bottom: 8px;">Repair Type Master</h3>
+                        <p style="color: #64748b; font-size: 13px;">Manage repair types</p>
+                    </div>
                 </div>
             </div>
         `;

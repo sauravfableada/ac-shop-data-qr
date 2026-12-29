@@ -44,6 +44,7 @@ class MasterController extends Controller
         $master = Master::create([
             'type' => $request->type,
             'name' => $request->name,
+            'points' => (int) ($request->input('points', 0) ?? 0),
             'status' => $request->status ?? 'active',
             'created_by' => $request->user()->id
         ]);
