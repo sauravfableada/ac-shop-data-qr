@@ -26,7 +26,9 @@ class PointSheetController extends Controller
             ->orderBy('id')
             ->get(['id', 'name', 'points']);
 
-        $engineersQuery = User::where('status', 'active')->orderBy('name');
+        $engineersQuery = User::where('status', 'active')
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
+            ->orderBy('name');
         if (!$isAdmin && $user) {
             $engineersQuery->where('id', $user->id);
         }
@@ -65,6 +67,17 @@ class PointSheetController extends Controller
             ];
         });
 
+        $dates = DB::table('point_sheet_entries')
+            ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
+            ->select(
+                'sheet_date',
+                DB::raw('COALESCE(SUM(CASE WHEN is_absent = 0 THEN points ELSE 0 END), 0) as total_points'),
+                DB::raw('COUNT(DISTINCT CASE WHEN is_absent = 0 AND points IS NOT NULL THEN user_id END) as engineer_count')
+            )
+            ->groupBy('sheet_date')
+            ->orderByDesc('sheet_date')
+            ->get();
+
         return $this->success([
             'date' => $date,
             'is_admin' => $isAdmin,
@@ -72,6 +85,7 @@ class PointSheetController extends Controller
             'engineers' => $engineers,
             'entries' => $entries,
             'monthly' => $monthly,
+            'dates' => $dates,
         ], 'Point sheet loaded.');
     }
 
@@ -96,24 +110,45 @@ class PointSheetController extends Controller
         $now = now();
 
         DB::transaction(function () use ($data, $date, $user, $now) {
+            DB::table('point_sheet_entries')->where('sheet_date', $date)->delete();
+
             foreach ($data['entries'] as $entry) {
-                DB::table('point_sheet_entries')->updateOrInsert(
-                    [
-                        'sheet_date' => $date,
-                        'master_id' => $entry['master_id'],
-                        'user_id' => $entry['user_id'],
-                    ],
-                    [
-                        'points' => $entry['points'] ?? null,
-                        'is_absent' => !empty($entry['is_absent']),
-                        'created_by' => $user->id,
-                        'updated_at' => $now,
-                        'created_at' => $now,
-                    ]
-                );
+                $isAbsent = !empty($entry['is_absent']);
+                $pts = $entry['points'] ?? null;
+                if (!$isAbsent && $pts === null) {
+                    continue;
+                }
+                DB::table('point_sheet_entries')->insert([
+                    'sheet_date' => $date,
+                    'master_id' => $entry['master_id'],
+                    'user_id' => $entry['user_id'],
+                    'points' => $pts,
+                    'is_absent' => $isAbsent,
+                    'created_by' => $user->id,
+                    'updated_at' => $now,
+                    'created_at' => $now,
+                ]);
             }
         });
 
         return $this->success([], 'Point sheet saved successfully.');
+    }
+
+    public function destroy(Request $request)
+    {
+        $user = $request->user();
+        $isAdmin = $user && $user->roles()->where('name', 'admin')->exists();
+        if (!$isAdmin) {
+            return $this->error('Only admins can delete point sheets.', 403);
+        }
+
+        $date = $request->input('date');
+        if (!$date) {
+            return $this->error('Date is required.', 422);
+        }
+
+        DB::table('point_sheet_entries')->where('sheet_date', $date)->delete();
+
+        return $this->success([], 'Point sheet deleted successfully.');
     }
 }
