@@ -440,9 +440,9 @@ window.PointSheet = {
                     ${canEdit ? `
                     <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
                         <button id="psAddMasterBtn" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: none; background: #0f172a; color: white; cursor: pointer;">
-                            <i class="fa-solid fa-plus"></i> Add Repair Type
+                            <i class="fa-solid fa-plus"></i> Add Service Type
                         </button>
-                        <button onclick="window.router.navigate('/masters/repair_type')" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;">
+                        <button onclick="window.router.navigate('/masters/service_type')" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;">
                             <i class="fa-solid fa-sliders"></i> Manage Masters
                         </button>
                     </div>
@@ -502,7 +502,7 @@ window.PointSheet = {
 
             document.getElementById('psAddMasterBtn')?.addEventListener('click', () => {
                 Swal.fire({
-                    title: 'Add Repair Type',
+                    title: 'Add Service Type',
                     html: `
                         <div style="text-align: left;">
                             <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Name</label>
@@ -521,7 +521,7 @@ window.PointSheet = {
                             Swal.showValidationMessage('Name is required.');
                             return false;
                         }
-                        const res = await window.api.post('/masters', { type: 'repair_type', name, points, status: 'active' });
+                        const res = await window.api.post('/masters', { type: 'service_type', name, points, status: 'active' });
                         if (!res.success) {
                             Swal.showValidationMessage(res.message || 'Failed to add.');
                             return false;

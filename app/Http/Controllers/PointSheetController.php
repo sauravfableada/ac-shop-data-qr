@@ -23,7 +23,7 @@ class PointSheetController extends Controller
         $user = $request->user();
         $isAdmin = $user && $user->roles()->where('name', 'admin')->exists();
 
-        $repairTypes = Master::where('type', 'repair_type')
+        $repairTypes = Master::where('type', 'service_type')
             ->where('status', 'active')
             ->orderBy('id')
             ->get(['id', 'name', 'points']);
@@ -97,7 +97,7 @@ class PointSheetController extends Controller
         $user = $request->user();
         $isAdmin = $user && $user->roles()->where('name', 'admin')->exists();
 
-        $repairTypes = Master::where('type', 'repair_type')
+        $repairTypes = Master::where('type', 'service_type')
             ->where('status', 'active')
             ->orderBy('id')
             ->get(['id', 'name', 'points']);
