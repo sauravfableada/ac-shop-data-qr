@@ -89,6 +89,36 @@ class PointSheetController extends Controller
         ], 'Point sheet loaded.');
     }
 
+    public function exportAll(Request $request)
+    {
+        $user = $request->user();
+        $isAdmin = $user && $user->roles()->where('name', 'admin')->exists();
+
+        $repairTypes = Master::where('type', 'repair_type')
+            ->where('status', 'active')
+            ->orderBy('id')
+            ->get(['id', 'name', 'points']);
+
+        $engineersQuery = User::where('status', 'active')
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
+            ->orderBy('name');
+        if (!$isAdmin && $user) {
+            $engineersQuery->where('id', $user->id);
+        }
+        $engineers = $engineersQuery->get(['id', 'name']);
+
+        $entries = DB::table('point_sheet_entries')
+            ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
+            ->orderByDesc('sheet_date')
+            ->get();
+
+        return $this->success([
+            'repair_types' => $repairTypes,
+            'engineers' => $engineers,
+            'entries' => $entries,
+        ], 'All point sheet records loaded.');
+    }
+
     public function save(Request $request)
     {
         $user = $request->user();

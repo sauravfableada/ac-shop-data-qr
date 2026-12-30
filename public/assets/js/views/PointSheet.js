@@ -118,30 +118,105 @@ window.PointSheet = {
 
                 container.innerHTML = window.renderLayout(listContent);
 
-                document.getElementById('psListExcelBtn')?.addEventListener('click', () => {
-                    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-                    const rows = [
-                        ['Engineer Name', 'Total Points', 'Attendance (Days)', 'Per Day Avg', 'Performance'].map(esc).join(',')
-                    ];
-                    (monthly || []).forEach(m => {
-                        rows.push([m.name, m.points, m.attendance, m.per_day_avg, m.performance].map(esc).join(','));
-                    });
-                    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `Point_Sheet_Summary_${selectedDate.slice(0, 7)}.csv`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                document.getElementById('psListExcelBtn')?.addEventListener('click', async () => {
+                    try {
+                        window.showToast('Preparing Excel...', 'info');
+                        const res = await window.api.get('/point-sheet/export-all');
+                        if (!res.success) { window.showToast('Failed to export', 'error'); return; }
+                        const { repair_types: rts, engineers: engs, entries: allEnt } = res.data;
+                        const byDate = {};
+                        (allEnt || []).forEach(e => {
+                            if (!byDate[e.sheet_date]) byDate[e.sheet_date] = {};
+                            byDate[e.sheet_date][`${e.master_id}_${e.user_id}`] = e;
+                        });
+                        const dateKeys = Object.keys(byDate).sort().reverse();
+                        if (!dateKeys.length) { window.showToast('No records to export', 'warning'); return; }
+
+                        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                        const rows = [];
+                        dateKeys.forEach(dt => {
+                            rows.push(['Repair', 'Date', 'Points', ...engs.map(e => e.name), 'Total Call'].map(esc).join(','));
+                            const engTots = {};
+                            engs.forEach(e => { engTots[e.id] = 0; });
+                            let gTot = 0;
+                            rts.forEach((rt, idx) => {
+                                let rSum = 0;
+                                const vals = engs.map(eng => {
+                                    const ent = byDate[dt][`${rt.id}_${eng.id}`];
+                                    const v = ent ? (ent.is_absent ? 'ABSENT' : (ent.points ?? '')) : '';
+                                    if (ent && !ent.is_absent && ent.points !== null) {
+                                        const n = Number(ent.points) || 0;
+                                        rSum += n;
+                                        engTots[eng.id] += n;
+                                    }
+                                    return v;
+                                });
+                                gTot += rSum;
+                                rows.push([rt.name, idx === 0 ? dt : '', rt.points ?? 0, ...vals, rSum].map(esc).join(','));
+                            });
+                            rows.push(['Total', '', '', ...engs.map(e => engTots[e.id]), gTot].map(esc).join(','));
+                            rows.push('');
+                        });
+
+                        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Point_Sheet_All_${new Date().toISOString().slice(0, 10)}.csv`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    } catch (e) {
+                        window.showToast('Failed to export Excel', 'error');
+                    }
                 });
 
-                document.getElementById('psListPdfBtn')?.addEventListener('click', () => {
+                document.getElementById('psListPdfBtn')?.addEventListener('click', async () => {
                     const w = window.open('', '_blank');
                     if (!w) { window.showToast('Please allow popups', 'error'); return; }
-                    w.document.write(`<!DOCTYPE html><html><head><title>Point Sheet Summary</title><style>body{font-family:'Segoe UI',sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:center;}th{background:#f1f5f9;}td:first-child,th:first-child{text-align:left;}</style></head><body><h2>Monthly Point Sheet Summary</h2><table><thead><tr><th>Engineer Name</th><th>Total Points</th><th>Attendance (Days)</th><th>Per Day Avg</th><th>Performance</th></tr></thead><tbody>${monthlyRowsHtml}</tbody></table><script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
-                    w.document.close();
+                    w.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing PDF...</p>');
+                    try {
+                        const res = await window.api.get('/point-sheet/export-all');
+                        if (!res.success) { w.close(); window.showToast('Failed to export', 'error'); return; }
+                        const { repair_types: rts, engineers: engs, entries: allEnt } = res.data;
+                        const byDate = {};
+                        (allEnt || []).forEach(e => {
+                            if (!byDate[e.sheet_date]) byDate[e.sheet_date] = {};
+                            byDate[e.sheet_date][`${e.master_id}_${e.user_id}`] = e;
+                        });
+                        const dateKeys = Object.keys(byDate).sort().reverse();
+                        if (!dateKeys.length) { w.close(); window.showToast('No records to export', 'warning'); return; }
+
+                        const tablesHtml = dateKeys.map(dt => {
+                            const engTots = {};
+                            engs.forEach(e => { engTots[e.id] = 0; });
+                            let gTot = 0;
+                            const bodyRows = rts.map((rt, idx) => {
+                                let rSum = 0;
+                                const cells = engs.map(eng => {
+                                    const ent = byDate[dt][`${rt.id}_${eng.id}`];
+                                    const v = ent ? (ent.is_absent ? 'ABSENT' : (ent.points ?? '')) : '';
+                                    if (ent && !ent.is_absent && ent.points !== null) {
+                                        const n = Number(ent.points) || 0;
+                                        rSum += n;
+                                        engTots[eng.id] += n;
+                                    }
+                                    return `<td>${v}</td>`;
+                                }).join('');
+                                gTot += rSum;
+                                return `<tr><td style="text-align:left;background:#fff7ed;">${rt.name}</td>${idx === 0 ? `<td rowspan="${rts.length}" style="background:#fff7ed;font-weight:700;">${dt}</td>` : ''}<td style="background:#fff7ed;font-weight:700;">${rt.points ?? 0}</td>${cells}<td style="background:#fef08a;font-weight:700;">${rSum}</td></tr>`;
+                            }).join('');
+                            return `<table style="margin-bottom:18px;page-break-inside:avoid;"><thead><tr><th style="text-align:left;">Repair</th><th>Date</th><th>Points</th>${engs.map(e => `<th>${e.name}</th>`).join('')}<th>Total Call</th></tr></thead><tbody>${bodyRows}<tr><td colspan="3" style="text-align:left;font-weight:700;background:#dbeafe;">Total</td>${engs.map(e => `<td style="background:#dbeafe;font-weight:700;">${engTots[e.id]}</td>`).join('')}<td style="background:#fef08a;font-weight:700;">${gTot}</td></tr></tbody></table>`;
+                        }).join('');
+
+                        w.document.open();
+                        w.document.write(`<!DOCTYPE html><html><head><title>All Point Sheets</title><style>@page{size:A4 landscape;margin:6mm;}body{font-family:'Segoe UI',sans-serif;padding:8px;}table{width:100%;border-collapse:collapse;font-size:10px;}th,td{border:1px solid #94a3b8;padding:3px 4px;text-align:center;}th{background:#d9d9d9;}</style></head><body>${tablesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+                        w.document.close();
+                    } catch (e) {
+                        w.close();
+                        window.showToast('Failed to export PDF', 'error');
+                    }
                 });
 
                 document.getElementById('addPointSheetBtn')?.addEventListener('click', () => {
