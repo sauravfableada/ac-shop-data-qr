@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.router.addRoute('/profile', window.ProfileView.render, true);
     window.router.addRoute('/user-logs', window.UserLogs.render, true);
     window.router.addRoute('/reports', window.Reports.render, true);
+    window.router.addRoute('/point-sheet', window.PointSheet.render, true);
     window.router.addRoute('/notifications', window.NotificationList.render, true);
     window.router.addRoute('/masters', window.MastersDashboard.render, true);
     window.router.addRoute('/masters/:type', window.MasterList.render, true);
@@ -237,6 +238,9 @@ window.renderLayout = (content) => {
                             <i class="fa-solid fa-chart-bar" style="color: white;"></i> Reports
                         </a>
                         ` : ''}
+                        <a href="/point-sheet" data-link style="text-decoration: none; color: white; background: #0d9488; font-weight: 600; font-size: 14px; padding: 8px 16px; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                            <i class="fa-solid fa-star" style="color: white;"></i> Point Sheet
+                        </a>
                     </div>
                     
                     <div class="header-right" style="display: flex; align-items: center; gap: 15px;">
@@ -353,6 +357,10 @@ window.renderLayout = (content) => {
                         <span>Masters</span>
                     </a>
                     `}
+                    <a href="/point-sheet" data-link class="bottom-nav-item ${window.location.pathname === '/point-sheet' ? 'active' : ''}">
+                        <i class="fa-solid fa-star"></i>
+                        <span>Points</span>
+                    </a>
                 </div>
                 
                 <!-- Mobile Scanner FAB -->

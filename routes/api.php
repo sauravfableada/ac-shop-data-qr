@@ -31,6 +31,8 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/ac-units/extract-details', [\App\Http\Controllers\AcUnitController::class, 'extractDetails']);
     Route::post('/ac-units/mark-qr-printed', [\App\Http\Controllers\AcUnitController::class, 'markQrPrinted']);
     Route::post('/ac-units/bulk-create', [\App\Http\Controllers\AcUnitController::class, 'bulkCreate']);
+    Route::get('/point-sheet', [\App\Http\Controllers\PointSheetController::class, 'index']);
+    Route::post('/point-sheet', [\App\Http\Controllers\PointSheetController::class, 'save']);
     Route::get('/ac-units', [\App\Http\Controllers\AcUnitController::class, 'index'])->middleware('permission:ac.view');
     Route::post('/ac-units', [\App\Http\Controllers\AcUnitController::class, 'store'])->middleware('permission:ac.create');
     Route::get('/ac-units/{ac_unit}', [\App\Http\Controllers\AcUnitController::class, 'show'])->middleware('permission:ac.view');
