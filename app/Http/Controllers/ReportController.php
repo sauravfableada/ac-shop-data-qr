@@ -42,7 +42,7 @@ class ReportController extends Controller
             }
         }
         if ($request->filled('payment_type')) {
-            $query->where('payment_type', $request->payment_type);
+            $query->where('payment_method', $request->payment_type);
         }
         if ($request->filled('staff_id')) {
             $query->where('assign_staff', $request->staff_id);
@@ -191,7 +191,7 @@ class ReportController extends Controller
             }
         }
         if ($request->filled('payment_type')) {
-            $query->where('payment_type', $request->payment_type);
+            $query->where('payment_method', $request->payment_type);
         }
         if ($request->filled('staff_id')) {
             $query->where('assign_staff', $request->staff_id);

@@ -19,9 +19,11 @@ class PointSheetController extends Controller
             ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
             ->get();
 
-        $map = [];
+        $manualKeys = [];
         foreach ($manual as $m) {
-            $map["{$m->sheet_date}_{$m->master_id}_{$m->user_id}"] = $m;
+            $k = "{$m->sheet_date}_{$m->master_id}_{$m->user_id}";
+            $map[$k] = $m;
+            $manualKeys[$k] = true;
         }
 
         $masterByName = [];
@@ -34,7 +36,7 @@ class PointSheetController extends Controller
             ->whereRaw('LOWER(status) = ?', ['completed'])
             ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('service_date', [$fromDate, $toDate]))
             ->when($onlyUserId, fn ($q) => $q->where('created_by', $onlyUserId))
-            ->get(['service_date', 'service_type', 'created_by']);
+            ->get(['service_date', 'service_type', 'copper_pipe_charge', 'created_by']);
 
         foreach ($services as $srv) {
             $uId = $srv->created_by;
@@ -45,14 +47,43 @@ class PointSheetController extends Controller
                 $rt = $masterByName[strtolower($tName)] ?? null;
                 if (!$rt) continue;
                 $key = "{$dt}_{$rt->id}_{$uId}";
+                if (isset($manualKeys[$key])) {
+                    continue;
+                }
+                $pts = (int) ($rt->points ?? 0);
                 if (!isset($map[$key])) {
                     $map[$key] = (object) [
                         'sheet_date' => $dt,
                         'master_id' => $rt->id,
                         'user_id' => $uId,
-                        'points' => (int) ($rt->points ?? 0),
+                        'points' => $pts,
                         'is_absent' => false,
                     ];
+                } else {
+                    $map[$key]->points += $pts;
+                }
+            }
+
+            // Copper Piping: 1 point per 10 Copper Pipe Foot
+            $copperFoot = (float) ($srv->copper_pipe_charge ?? 0);
+            if ($copperFoot >= 10) {
+                $copperRt = $masterByName['copper piping'] ?? null;
+                if ($copperRt) {
+                    $cKey = "{$dt}_{$copperRt->id}_{$uId}";
+                    if (!isset($manualKeys[$cKey])) {
+                        $cPts = (int) floor($copperFoot / 10);
+                        if (!isset($map[$cKey])) {
+                            $map[$cKey] = (object) [
+                                'sheet_date' => $dt,
+                                'master_id' => $copperRt->id,
+                                'user_id' => $uId,
+                                'points' => $cPts,
+                                'is_absent' => false,
+                            ];
+                        } else {
+                            $map[$cKey]->points += $cPts;
+                        }
+                    }
                 }
             }
         }
