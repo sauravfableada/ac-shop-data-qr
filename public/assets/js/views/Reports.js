@@ -108,6 +108,17 @@ window.Reports = {
                             <div class="report-metric-box" style="border: 1px solid #fde68a; background: #fffbeb; color: #d97706;">
                                 <span>Total:</span> <span id="metricTotalBilled">₹0.00</span>
                             </div>
+                            <select id="reportPaymentStatusFilter" onchange="window.Reports.state.paymentStatus = this.value; window.Reports.state.page = 1; window.Reports.fetchData();" style="width: auto !important; min-width: 150px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; color: #0f172a; font-weight: 600;">
+                                <option value="">All Payments</option>
+                                <option value="paid">Total Paid</option>
+                                <option value="unpaid">Total Pending</option>
+                            </select>
+                            <select id="reportPaymentTypeFilter" onchange="window.Reports.state.paymentType = this.value; window.Reports.state.page = 1; window.Reports.fetchData();" style="width: auto !important; min-width: 150px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; color: #0f172a; font-weight: 600;">
+                                <option value="">All Payment Types</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Online">Online</option>
+                                <option value="Pending">Pending</option>
+                            </select>
                         </div>
 
                         <div style="display: flex; gap: 12px; align-items: center;">
@@ -272,6 +283,8 @@ window.Reports = {
         if (window.Reports.state.serviceId) url += `&service_id=${window.Reports.state.serviceId}`;
         if (window.Reports.state.customerId) url += `&customer_id=${window.Reports.state.customerId}`;
         if (window.Reports.state.acUnitId) url += `&ac_unit_id=${window.Reports.state.acUnitId}`;
+        if (window.Reports.state.paymentStatus) url += `&payment_status=${window.Reports.state.paymentStatus}`;
+        if (window.Reports.state.paymentType) url += `&payment_type=${encodeURIComponent(window.Reports.state.paymentType)}`;
         if (window.Reports.state.dateRange) url += `&date_range=${window.Reports.state.dateRange}`;
         if (window.Reports.state.startDate) url += `&start_date=${window.Reports.state.startDate}`;
         if (window.Reports.state.endDate) url += `&end_date=${window.Reports.state.endDate}`;
@@ -324,6 +337,8 @@ window.Reports = {
         if (window.Reports.state.serviceId) url += `&service_id=${window.Reports.state.serviceId}`;
         if (window.Reports.state.customerId) url += `&customer_id=${window.Reports.state.customerId}`;
         if (window.Reports.state.acUnitId) url += `&ac_unit_id=${window.Reports.state.acUnitId}`;
+        if (window.Reports.state.paymentStatus) url += `&payment_status=${window.Reports.state.paymentStatus}`;
+        if (window.Reports.state.paymentType) url += `&payment_type=${encodeURIComponent(window.Reports.state.paymentType)}`;
         if (window.Reports.state.dateRange) url += `&date_range=${window.Reports.state.dateRange}`;
         if (window.Reports.state.dateRange === 'custom') {
             if (window.Reports.state.startDate) url += `&start_date=${window.Reports.state.startDate}`;

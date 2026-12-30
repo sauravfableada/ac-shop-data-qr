@@ -31,6 +31,19 @@ class ReportController extends Controller
         if ($request->filled('ac_unit_id')) {
             $query->where('ac_unit_id', $request->ac_unit_id);
         }
+        if ($request->filled('payment_status')) {
+            $ps = strtolower($request->payment_status);
+            if ($ps === 'paid') {
+                $query->where('payment_status', 'paid');
+            } elseif ($ps === 'unpaid' || $ps === 'pending') {
+                $query->where(function ($q) {
+                    $q->where('payment_status', '!=', 'paid')->orWhereNull('payment_status');
+                });
+            }
+        }
+        if ($request->filled('payment_type')) {
+            $query->where('payment_type', $request->payment_type);
+        }
         if ($request->filled('staff_id')) {
             $query->where('assign_staff', $request->staff_id);
         }
@@ -166,6 +179,19 @@ class ReportController extends Controller
         }
         if ($request->filled('ac_unit_id')) {
             $query->where('ac_unit_id', $request->ac_unit_id);
+        }
+        if ($request->filled('payment_status')) {
+            $ps = strtolower($request->payment_status);
+            if ($ps === 'paid') {
+                $query->where('payment_status', 'paid');
+            } elseif ($ps === 'unpaid' || $ps === 'pending') {
+                $query->where(function ($q) {
+                    $q->where('payment_status', '!=', 'paid')->orWhereNull('payment_status');
+                });
+            }
+        }
+        if ($request->filled('payment_type')) {
+            $query->where('payment_type', $request->payment_type);
         }
         if ($request->filled('staff_id')) {
             $query->where('assign_staff', $request->staff_id);

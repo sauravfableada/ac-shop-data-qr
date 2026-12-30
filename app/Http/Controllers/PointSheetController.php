@@ -76,6 +76,13 @@ class PointSheetController extends Controller
             ->orderBy('id')
             ->get(['id', 'name', 'points']);
 
+        $staticRows = collect([
+            (object) ['id' => 900001, 'name' => 'Timing', 'points' => 1],
+            (object) ['id' => 900002, 'name' => 'Uniform', 'points' => 1],
+            (object) ['id' => 900003, 'name' => 'Behaviour', 'points' => 1],
+        ]);
+        $repairTypes = $repairTypes->concat($staticRows)->values();
+
         $engineersQuery = User::where('status', 'active')
             ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
             ->orderBy('name');
@@ -151,6 +158,13 @@ class PointSheetController extends Controller
             ->where('status', 'active')
             ->orderBy('id')
             ->get(['id', 'name', 'points']);
+
+        $staticRows = collect([
+            (object) ['id' => 900001, 'name' => 'Timing', 'points' => 1],
+            (object) ['id' => 900002, 'name' => 'Uniform', 'points' => 1],
+            (object) ['id' => 900003, 'name' => 'Behaviour', 'points' => 1],
+        ]);
+        $repairTypes = $repairTypes->concat($staticRows)->values();
 
         $engineersQuery = User::where('status', 'active')
             ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
