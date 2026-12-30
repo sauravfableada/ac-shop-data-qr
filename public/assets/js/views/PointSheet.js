@@ -3,6 +3,9 @@ window.PointSheet = {
         let selectedDate = new Date().toISOString().slice(0, 10);
         let viewMode = 'list'; // 'list' | 'form'
         let forceReadOnly = false;
+        let filterPreset = 'all';
+        let fromDate = '';
+        let toDate = '';
         let sheetData = null;
 
         const loadAndRender = async () => {
@@ -13,7 +16,12 @@ window.PointSheet = {
             `);
 
             try {
-                const res = await window.api.get(`/point-sheet?date=${selectedDate}`);
+                const params = new URLSearchParams({ date: selectedDate || new Date().toISOString().slice(0, 10) });
+                if (fromDate && toDate) {
+                    params.set('from_date', fromDate);
+                    params.set('to_date', toDate);
+                }
+                const res = await window.api.get(`/point-sheet?${params.toString()}`);
                 if (!res.success) {
                     window.showToast(res.message || 'Failed to load Point Sheet', 'error');
                     return;
@@ -84,18 +92,23 @@ window.PointSheet = {
                             </div>
                         </div>
 
-                        ${canEdit ? `
-                    <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
-                        <button id="psAddMasterBtn" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: none; background: #0f172a; color: white; cursor: pointer;">
-                            <i class="fa-solid fa-plus"></i> Add Repair Type
-                        </button>
-                        <button onclick="window.router.navigate('/masters/repair_type')" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;">
-                            <i class="fa-solid fa-sliders"></i> Manage Masters
-                        </button>
-                    </div>
-                    ` : ''}
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px;">
+                            <select id="psFilterPreset" style="width: auto !important; min-width: 180px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
+                                <option value="all" ${filterPreset === 'all' ? 'selected' : ''}>All Dates</option>
+                                <option value="this_week" ${filterPreset === 'this_week' ? 'selected' : ''}>This Week</option>
+                                <option value="this_month" ${filterPreset === 'this_month' ? 'selected' : ''}>This Month</option>
+                                <option value="last_6_months" ${filterPreset === 'last_6_months' ? 'selected' : ''}>Last 6 Months</option>
+                                <option value="custom" ${filterPreset === 'custom' ? 'selected' : ''}>Custom Date Range</option>
+                            </select>
+                            <div id="psCustomRangeBox" style="display: ${filterPreset === 'custom' ? 'flex' : 'none'}; gap: 8px; align-items: center;">
+                                <input type="date" id="psFilterFrom" value="${fromDate}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                <span style="color: #64748b; font-size: 13px;">to</span>
+                                <input type="date" id="psFilterTo" value="${toDate}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                <button id="psApplyRangeBtn" style="padding: 7px 14px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;">Apply</button>
+                            </div>
+                        </div>
 
-                    <div style="overflow-x: auto; margin-bottom: 28px;">
+                        <div style="overflow-x: auto; margin-bottom: 28px;">
                             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                                 <thead>
                                     <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left;">
@@ -129,10 +142,60 @@ window.PointSheet = {
 
                 container.innerHTML = window.renderLayout(listContent);
 
+                const getExportUrl = () => {
+                    const p = new URLSearchParams();
+                    if (fromDate && toDate) {
+                        p.set('from_date', fromDate);
+                        p.set('to_date', toDate);
+                    }
+                    const qs = p.toString();
+                    return `/point-sheet/export-all${qs ? '?' + qs : ''}`;
+                };
+
+                document.getElementById('psFilterPreset')?.addEventListener('change', (e) => {
+                    filterPreset = e.target.value;
+                    const now = new Date();
+                    const fmt = (d) => d.toISOString().slice(0, 10);
+                    if (filterPreset === 'all') {
+                        fromDate = '';
+                        toDate = '';
+                        loadAndRender();
+                    } else if (filterPreset === 'this_week') {
+                        const day = now.getDay();
+                        const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+                        const start = new Date(now.getFullYear(), now.getMonth(), diff);
+                        fromDate = fmt(start);
+                        toDate = fmt(now);
+                        loadAndRender();
+                    } else if (filterPreset === 'this_month') {
+                        fromDate = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
+                        toDate = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+                        loadAndRender();
+                    } else if (filterPreset === 'last_6_months') {
+                        const start = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+                        fromDate = fmt(start);
+                        toDate = fmt(now);
+                        loadAndRender();
+                    } else if (filterPreset === 'custom') {
+                        const box = document.getElementById('psCustomRangeBox');
+                        if (box) box.style.display = 'flex';
+                    }
+                });
+
+                document.getElementById('psApplyRangeBtn')?.addEventListener('click', () => {
+                    fromDate = document.getElementById('psFilterFrom')?.value || '';
+                    toDate = document.getElementById('psFilterTo')?.value || '';
+                    if (!fromDate || !toDate) {
+                        window.showToast('Please select both From and To dates', 'warning');
+                        return;
+                    }
+                    loadAndRender();
+                });
+
                 document.getElementById('psListExcelBtn')?.addEventListener('click', async () => {
                     try {
                         window.showToast('Preparing Excel...', 'info');
-                        const res = await window.api.get('/point-sheet/export-all');
+                        const res = await window.api.get(getExportUrl());
                         if (!res.success) { window.showToast('Failed to export', 'error'); return; }
                         const { repair_types: rts, engineers: engs, entries: allEnt } = res.data;
                         const byDate = {};
@@ -188,7 +251,7 @@ window.PointSheet = {
                     if (!w) { window.showToast('Please allow popups', 'error'); return; }
                     w.document.write('<p style="font-family:Segoe UI,sans-serif;padding:24px;">Preparing PDF...</p>');
                     try {
-                        const res = await window.api.get('/point-sheet/export-all');
+                        const res = await window.api.get(getExportUrl());
                         if (!res.success) { w.close(); window.showToast('Failed to export', 'error'); return; }
                         const { repair_types: rts, engineers: engs, entries: allEnt } = res.data;
                         const byDate = {};
@@ -221,8 +284,31 @@ window.PointSheet = {
                             return `<table style="margin-bottom:18px;page-break-inside:avoid;"><thead><tr><th style="text-align:left;">Repair</th><th>Date</th><th>Points</th>${engs.map(e => `<th>${e.name}</th>`).join('')}<th>Total Call</th></tr></thead><tbody>${bodyRows}<tr><td colspan="3" style="text-align:left;font-weight:700;background:#dbeafe;">Total</td>${engs.map(e => `<td style="background:#dbeafe;font-weight:700;">${engTots[e.id]}</td>`).join('')}<td style="background:#fef08a;font-weight:700;">${gTot}</td></tr></tbody></table>`;
                         }).join('');
 
+                        const s = window.appSettings || {};
+                        const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+                        const companyName = s.company_name || 'MAIMOON SALES';
+                        const companyAddress = s.address || s.company_address || '';
+                        const companyPhone = s.company_number || s.company_phone || '';
+                        const companyGst = s.gst || s.company_gst || '';
+                        const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                        const headerHtml = `
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #cbd5e1;margin-bottom:12px;">
+                                <img src="${logoUrl}" alt="Logo" style="max-height:48px;max-width:160px;object-fit:contain;">
+                                <div style="text-align:right;font-size:11px;color:#334155;line-height:1.4;">
+                                    <h2 style="font-size:16px;font-weight:800;color:#0f172a;margin:0 0 2px 0;text-transform:uppercase;">${companyName}</h2>
+                                    ${companyAddress ? `<div>${companyAddress}</div>` : ''}
+                                    ${companyPhone ? `<div>PHONE: ${companyPhone}</div>` : ''}
+                                    ${companyGst ? `<div>GST: ${companyGst}</div>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                <h3 style="font-size:14px;font-weight:700;color:#0f172a;border-left:3px solid #94a3b8;padding-left:8px;margin:0;">Point Sheet</h3>
+                                <span style="font-size:11px;font-weight:600;color:#334155;">Report Date: ${reportDate}</span>
+                            </div>
+                        `;
+
                         w.document.open();
-                        w.document.write(`<!DOCTYPE html><html><head><title>All Point Sheets</title><style>@page{size:A4 landscape;margin:6mm;}body{font-family:'Segoe UI',sans-serif;padding:8px;}table{width:100%;border-collapse:collapse;font-size:10px;}th,td{border:1px solid #94a3b8;padding:3px 4px;text-align:center;}th{background:#d9d9d9;}</style></head><body>${tablesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+                        w.document.write(`<!DOCTYPE html><html><head><title>All Point Sheets</title><style>@page{size:A4 landscape;margin:6mm;}body{font-family:'Segoe UI',sans-serif;padding:8px;}table{width:100%;border-collapse:collapse;font-size:10px;}th,td{border:1px solid #94a3b8;padding:3px 4px;text-align:center;}th{background:#d9d9d9;}</style></head><body>${headerHtml}${tablesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
                         w.document.close();
                     } catch (e) {
                         w.close();
@@ -231,10 +317,10 @@ window.PointSheet = {
                 });
 
                 document.getElementById('addPointSheetBtn')?.addEventListener('click', () => {
-                    selectedDate = new Date().toISOString().slice(0, 10);
+                    selectedDate = '';
                     forceReadOnly = false;
                     viewMode = 'form';
-                    loadAndRender();
+                    renderView();
                 });
 
                 document.querySelectorAll('.ps-view-date-btn').forEach(btn => {
@@ -289,9 +375,11 @@ window.PointSheet = {
 
             // Form / Matrix View
             const entryMap = {};
-            (entries || []).forEach(e => {
-                entryMap[`${e.master_id}_${e.user_id}`] = e;
-            });
+            if (selectedDate) {
+                (entries || []).forEach(e => {
+                    entryMap[`${e.master_id}_${e.user_id}`] = e;
+                });
+            }
 
             const engTotals = {};
             engineers.forEach(eng => { engTotals[eng.id] = 0; });
@@ -340,8 +428,10 @@ window.PointSheet = {
                         </div>
                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                             <button id="psBackBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            ${!canEdit ? `
                             <button id="psFormExcelBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer;"><i class="fa-solid fa-file-excel"></i> Excel</button>
                             <button id="psFormPdfBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer;"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            ` : ''}
                             <input type="date" id="psDateInput" value="${selectedDate}" ${canEdit ? '' : 'disabled'} style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
                             ${canEdit ? `<button id="savePointSheetBtn" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer;"><i class="fa-solid fa-save"></i> Save</button>` : ''}
                         </div>
@@ -485,7 +575,29 @@ window.PointSheet = {
                     }).join('');
                     return `<tr><td style="text-align:left;font-weight:600;">${rt.name}</td><td>${rt.points ?? 0}</td>${cells}<td style="background:#fef08a;font-weight:700;">${rowSum}</td></tr>`;
                 }).join('');
-                w.document.write(`<!DOCTYPE html><html><head><title>Point Sheet - ${selectedDate}</title><style>@page{size:A4 landscape;margin:8mm;}body{font-family:'Segoe UI',sans-serif;padding:12px;}table{width:100%;border-collapse:collapse;font-size:11px;}th,td{border:1px solid #cbd5e1;padding:5px;text-align:center;}th{background:#e2e8f0;}</style></head><body><h3>Point Sheet (${selectedDate})</h3><table><thead><tr><th style="text-align:left;">Repair</th><th>Points</th>${engineers.map(e => `<th>${e.name}</th>`).join('')}<th>Total Call</th></tr></thead><tbody>${bodyRows}<tr><td colspan="2" style="text-align:left;font-weight:700;background:#dbeafe;">Total</td>${engineers.map(e => `<td style="background:#dbeafe;font-weight:700;">${engTotals[e.id] || 0}</td>`).join('')}<td style="background:#fef08a;font-weight:700;">${grandTotal}</td></tr></tbody></table><script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
+                const s = window.appSettings || {};
+                const logoUrl = s.company_logo || '/public/assets/logos/E3GM7yErLBb7Iuzpw9EjTUPjaIEcdWahr2GIaI6n.png';
+                const companyName = s.company_name || 'MAIMOON SALES';
+                const companyAddress = s.address || s.company_address || '';
+                const companyPhone = s.company_number || s.company_phone || '';
+                const companyGst = s.gst || s.company_gst || '';
+                const reportDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                const headerHtml = `
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #cbd5e1;margin-bottom:12px;">
+                        <img src="${logoUrl}" alt="Logo" style="max-height:48px;max-width:160px;object-fit:contain;">
+                        <div style="text-align:right;font-size:11px;color:#334155;line-height:1.4;">
+                            <h2 style="font-size:16px;font-weight:800;color:#0f172a;margin:0 0 2px 0;text-transform:uppercase;">${companyName}</h2>
+                            ${companyAddress ? `<div>${companyAddress}</div>` : ''}
+                            ${companyPhone ? `<div>PHONE: ${companyPhone}</div>` : ''}
+                            ${companyGst ? `<div>GST: ${companyGst}</div>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3 style="font-size:14px;font-weight:700;color:#0f172a;border-left:3px solid #94a3b8;padding-left:8px;margin:0;">Point Sheet (${selectedDate})</h3>
+                        <span style="font-size:11px;font-weight:600;color:#334155;">Report Date: ${reportDate}</span>
+                    </div>
+                `;
+                w.document.write(`<!DOCTYPE html><html><head><title>Point Sheet - ${selectedDate}</title><style>@page{size:A4 landscape;margin:8mm;}body{font-family:'Segoe UI',sans-serif;padding:12px;}table{width:100%;border-collapse:collapse;font-size:11px;}th,td{border:1px solid #cbd5e1;padding:5px;text-align:center;}th{background:#e2e8f0;}</style></head><body>${headerHtml}<table><thead><tr><th style="text-align:left;">Repair</th><th>Points</th>${engineers.map(e => `<th>${e.name}</th>`).join('')}<th>Total Call</th></tr></thead><tbody>${bodyRows}<tr><td colspan="2" style="text-align:left;font-weight:700;background:#dbeafe;">Total</td>${engineers.map(e => `<td style="background:#dbeafe;font-weight:700;">${engTotals[e.id] || 0}</td>`).join('')}<td style="background:#fef08a;font-weight:700;">${grandTotal}</td></tr></tbody></table><script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
                 w.document.close();
             });
 
@@ -495,7 +607,11 @@ window.PointSheet = {
             });
 
             document.getElementById('savePointSheetBtn')?.addEventListener('click', async () => {
-                const targetDate = document.getElementById('psDateInput')?.value || selectedDate;
+                const targetDate = document.getElementById('psDateInput')?.value || '';
+                if (!targetDate) {
+                    window.showToast('Please select a date', 'warning');
+                    return;
+                }
                 const payload = [];
                 document.querySelectorAll('.ps-cell-input').forEach(inp => {
                     const raw = inp.value.trim().toUpperCase();

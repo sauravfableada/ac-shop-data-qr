@@ -15,8 +15,10 @@ class PointSheetController extends Controller
     public function index(Request $request)
     {
         $date = $request->input('date', date('Y-m-d'));
-        $monthStart = date('Y-m-01', strtotime($date));
-        $monthEnd = date('Y-m-t', strtotime($date));
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
+        $monthStart = $fromDate ?: date('Y-m-01', strtotime($date));
+        $monthEnd = $toDate ?: date('Y-m-t', strtotime($date));
 
         $user = $request->user();
         $isAdmin = $user && $user->roles()->where('name', 'admin')->exists();
@@ -69,6 +71,7 @@ class PointSheetController extends Controller
 
         $dates = DB::table('point_sheet_entries')
             ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
+            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
             ->select(
                 'sheet_date',
                 DB::raw('COALESCE(SUM(CASE WHEN is_absent = 0 THEN points ELSE 0 END), 0) as total_points'),
@@ -107,8 +110,11 @@ class PointSheetController extends Controller
         }
         $engineers = $engineersQuery->get(['id', 'name']);
 
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
         $entries = DB::table('point_sheet_entries')
             ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
+            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
             ->orderByDesc('sheet_date')
             ->get();
 
