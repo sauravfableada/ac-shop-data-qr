@@ -84,7 +84,18 @@ window.PointSheet = {
                             </div>
                         </div>
 
-                        <div style="overflow-x: auto; margin-bottom: 28px;">
+                        ${canEdit ? `
+                    <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
+                        <button id="psAddMasterBtn" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: none; background: #0f172a; color: white; cursor: pointer;">
+                            <i class="fa-solid fa-plus"></i> Add Repair Type
+                        </button>
+                        <button onclick="window.router.navigate('/masters/repair_type')" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;">
+                            <i class="fa-solid fa-sliders"></i> Manage Masters
+                        </button>
+                    </div>
+                    ` : ''}
+
+                    <div style="overflow-x: auto; margin-bottom: 28px;">
                             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                                 <thead>
                                     <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left;">
@@ -336,6 +347,17 @@ window.PointSheet = {
                         </div>
                     </div>
 
+                    ${canEdit ? `
+                    <div style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
+                        <button id="psAddMasterBtn" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: none; background: #0f172a; color: white; cursor: pointer;">
+                            <i class="fa-solid fa-plus"></i> Add Repair Type
+                        </button>
+                        <button onclick="window.router.navigate('/masters/repair_type')" style="padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;">
+                            <i class="fa-solid fa-sliders"></i> Manage Masters
+                        </button>
+                    </div>
+                    ` : ''}
+
                     <div style="overflow-x: auto; margin-bottom: 28px;">
                         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                             <thead>
@@ -386,6 +408,42 @@ window.PointSheet = {
 
             document.querySelectorAll('.ps-cell-input').forEach(inp => {
                 inp.addEventListener('input', recalcTotals);
+            });
+
+            document.getElementById('psAddMasterBtn')?.addEventListener('click', () => {
+                Swal.fire({
+                    title: 'Add Repair Type',
+                    html: `
+                        <div style="text-align: left;">
+                            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Name</label>
+                            <input type="text" id="psNewMasterName" placeholder="e.g. Gas Refill" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:12px;">
+                            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Points</label>
+                            <input type="number" id="psNewMasterPoints" value="0" min="0" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;">
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Add',
+                    confirmButtonColor: '#0f172a',
+                    preConfirm: async () => {
+                        const name = (document.getElementById('psNewMasterName')?.value || '').trim();
+                        const points = parseInt(document.getElementById('psNewMasterPoints')?.value || '0', 10) || 0;
+                        if (!name) {
+                            Swal.showValidationMessage('Name is required.');
+                            return false;
+                        }
+                        const res = await window.api.post('/masters', { type: 'repair_type', name, points, status: 'active' });
+                        if (!res.success) {
+                            Swal.showValidationMessage(res.message || 'Failed to add.');
+                            return false;
+                        }
+                        return true;
+                    }
+                }).then((r) => {
+                    if (r.isConfirmed) {
+                        window.showToast('Repair Type added!', 'success');
+                        loadAndRender();
+                    }
+                });
             });
 
             document.getElementById('psFormExcelBtn')?.addEventListener('click', () => {
