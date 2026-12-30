@@ -12,6 +12,54 @@ class PointSheetController extends Controller
 {
     use ApiResponse;
 
+    private function getMergedEntries($repairTypes, $fromDate = null, $toDate = null, $onlyUserId = null)
+    {
+        $manual = DB::table('point_sheet_entries')
+            ->when($onlyUserId, fn ($q) => $q->where('user_id', $onlyUserId))
+            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
+            ->get();
+
+        $map = [];
+        foreach ($manual as $m) {
+            $map["{$m->sheet_date}_{$m->master_id}_{$m->user_id}"] = $m;
+        }
+
+        $masterByName = [];
+        foreach ($repairTypes as $rt) {
+            $masterByName[strtolower(trim($rt->name))] = $rt;
+        }
+
+        $services = DB::table('service_records')
+            ->whereNull('deleted_at')
+            ->whereRaw('LOWER(status) = ?', ['completed'])
+            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('service_date', [$fromDate, $toDate]))
+            ->when($onlyUserId, fn ($q) => $q->where('created_by', $onlyUserId))
+            ->get(['service_date', 'service_type', 'created_by']);
+
+        foreach ($services as $srv) {
+            $uId = $srv->created_by;
+            if (!$uId || !$srv->service_date || !$srv->service_type) continue;
+            $dt = substr((string) $srv->service_date, 0, 10);
+            $types = array_filter(array_map('trim', explode(',', $srv->service_type)));
+            foreach ($types as $tName) {
+                $rt = $masterByName[strtolower($tName)] ?? null;
+                if (!$rt) continue;
+                $key = "{$dt}_{$rt->id}_{$uId}";
+                if (!isset($map[$key])) {
+                    $map[$key] = (object) [
+                        'sheet_date' => $dt,
+                        'master_id' => $rt->id,
+                        'user_id' => $uId,
+                        'points' => (int) ($rt->points ?? 0),
+                        'is_absent' => false,
+                    ];
+                }
+            }
+        }
+
+        return collect(array_values($map));
+    }
+
     public function index(Request $request)
     {
         $date = $request->input('date', date('Y-m-d'));
@@ -36,22 +84,24 @@ class PointSheetController extends Controller
         }
         $engineers = $engineersQuery->get(['id', 'name']);
 
-        $entries = DB::table('point_sheet_entries')
-            ->where('sheet_date', $date)
-            ->get();
+        $onlyUserId = (!$isAdmin && $user) ? $user->id : null;
+        $allMerged = $this->getMergedEntries($repairTypes, $fromDate, $toDate, $onlyUserId);
+
+        $entries = $this->getMergedEntries($repairTypes, $date, $date, $onlyUserId);
 
         // Monthly summary per engineer
-        $monthlyRows = DB::table('point_sheet_entries')
+        $monthlyRows = $allMerged
             ->whereBetween('sheet_date', [$monthStart, $monthEnd])
-            ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
-            ->select(
-                'user_id',
-                DB::raw('COALESCE(SUM(CASE WHEN is_absent = 0 THEN points ELSE 0 END), 0) as total_points'),
-                DB::raw('COUNT(DISTINCT CASE WHEN is_absent = 0 AND points IS NOT NULL THEN sheet_date END) as attendance')
-            )
             ->groupBy('user_id')
-            ->get()
-            ->keyBy('user_id');
+            ->map(function ($rows, $uId) {
+                $pts = $rows->where('is_absent', false)->sum(fn ($r) => (int) ($r->points ?? 0));
+                $att = $rows->where('is_absent', false)->filter(fn ($r) => $r->points !== null)->pluck('sheet_date')->unique()->count();
+                return (object) [
+                    'user_id' => $uId,
+                    'total_points' => $pts,
+                    'attendance' => $att,
+                ];
+            });
 
         $monthly = $engineers->map(function ($eng) use ($monthlyRows) {
             $row = $monthlyRows->get($eng->id);
@@ -69,17 +119,17 @@ class PointSheetController extends Controller
             ];
         });
 
-        $dates = DB::table('point_sheet_entries')
-            ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
-            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
-            ->select(
-                'sheet_date',
-                DB::raw('COALESCE(SUM(CASE WHEN is_absent = 0 THEN points ELSE 0 END), 0) as total_points'),
-                DB::raw('COUNT(DISTINCT CASE WHEN is_absent = 0 AND points IS NOT NULL THEN user_id END) as engineer_count')
-            )
+        $dates = $allMerged
             ->groupBy('sheet_date')
-            ->orderByDesc('sheet_date')
-            ->get();
+            ->map(function ($rows, $dt) {
+                return [
+                    'sheet_date' => $dt,
+                    'total_points' => $rows->where('is_absent', false)->sum(fn ($r) => (int) ($r->points ?? 0)),
+                    'engineer_count' => $rows->where('is_absent', false)->filter(fn ($r) => $r->points !== null)->pluck('user_id')->unique()->count(),
+                ];
+            })
+            ->sortByDesc('sheet_date')
+            ->values();
 
         return $this->success([
             'date' => $date,
@@ -112,11 +162,10 @@ class PointSheetController extends Controller
 
         $fromDate = $request->input('from_date');
         $toDate = $request->input('to_date');
-        $entries = DB::table('point_sheet_entries')
-            ->when(!$isAdmin && $user, fn ($q) => $q->where('user_id', $user->id))
-            ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
-            ->orderByDesc('sheet_date')
-            ->get();
+        $onlyUserId = (!$isAdmin && $user) ? $user->id : null;
+        $entries = $this->getMergedEntries($repairTypes, $fromDate, $toDate, $onlyUserId)
+            ->sortByDesc('sheet_date')
+            ->values();
 
         return $this->success([
             'repair_types' => $repairTypes,

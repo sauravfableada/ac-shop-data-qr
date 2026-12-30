@@ -74,12 +74,14 @@ class MasterController extends Controller
                     return $query->where('type', $master->type);
                 })->ignore($master->id)
             ],
+            'points' => 'nullable|integer|min:0',
             'status' => 'nullable|in:active,inactive'
         ], [
             'name.unique' => 'This option already exists for this type.'
         ]);
 
         if ($request->has('name')) $master->name = $request->name;
+        if ($request->has('points')) $master->points = (int) ($request->input('points', 0) ?? 0);
         if ($request->has('status')) $master->status = $request->status;
         $master->updated_by = $request->user()->id;
         $master->save();

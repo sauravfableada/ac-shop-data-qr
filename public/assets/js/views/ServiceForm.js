@@ -392,6 +392,10 @@ window.ServiceForm = {
                             <input type="text" id="masterNewName" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             <div id="err_masterNewName" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;"></div>
                         </div>
+                        <div id="masterNewPointsGroup" class="form-group" style="margin-bottom: 16px; display: none; flex-direction: column; gap: 6px;">
+                            <label style="font-weight: 500; font-size: 14px; color: #334155;">Points <span style="font-size: 12px; color: #64748b;">(Optional)</span></label>
+                            <input type="number" id="masterNewPoints" value="0" min="0" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
+                        </div>
                         <input type="hidden" id="masterNewType">
                         <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
                             <button type="button" onclick="document.getElementById('addMasterModal').style.display='none'" style="padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
@@ -989,7 +993,8 @@ window.ServiceForm = {
             btn.innerText = "Saving...";
 
             try {
-                const res = await window.api.post('/masters', { type, name, status: 'active' });
+                const points = parseInt(document.getElementById('masterNewPoints')?.value || '0', 10) || 0;
+                const res = await window.api.post('/masters', { type, name, points, status: 'active' });
                 if (res.success) {
                     window.showToast("Option added successfully", "success");
                     document.getElementById('addMasterModal').style.display = 'none';
@@ -1033,6 +1038,9 @@ window.ServiceForm = {
         openMasterModal: (type) => {
             try {
                 document.getElementById('masterNewType').value = type;
+                const ptsGrp = document.getElementById('masterNewPointsGroup');
+                if (ptsGrp) ptsGrp.style.display = type === 'service_type' ? 'flex' : 'none';
+                if (document.getElementById('masterNewPoints')) document.getElementById('masterNewPoints').value = '0';
                 document.getElementById('masterNewName').value = '';
                 document.getElementById('err_masterNewName').style.display = 'none';
                 let title = 'Add New Option';
