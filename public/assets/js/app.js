@@ -286,8 +286,8 @@ window.renderLayout = (content) => {
                                 <!-- Dropdown Menu -->
                                 <div id="profileDropdown" class="profile-dropdown">
                                     <a href="/profile" class="dropdown-item" data-link><i class="fa-regular fa-user"></i> Profile</a>
-                                    <a href="/masters" class="dropdown-item" data-link><i class="fa-solid fa-database"></i> Masters</a>
                                     ${window.appUser && window.appUser.roles && window.appUser.roles[0].name === 'admin' ? `
+                                    <a href="/masters" class="dropdown-item" data-link><i class="fa-solid fa-database"></i> Masters</a>
                                     <a href="/settings" class="dropdown-item" data-link><i class="fa-solid fa-gear"></i> Settings</a>
                                     ` : ''}
                                     <a href="/customers" class="dropdown-item desktop-only" data-link>
@@ -352,10 +352,6 @@ window.renderLayout = (content) => {
                         <span>Reports</span>
                     </a>
                     ` : `
-                    <a href="/masters" data-link class="bottom-nav-item ${window.location.pathname === '/masters' ? 'active' : ''}">
-                        <i class="fa-solid fa-database"></i>
-                        <span>Masters</span>
-                    </a>
                     `}
                     <a href="/point-sheet" data-link class="bottom-nav-item ${window.location.pathname === '/point-sheet' ? 'active' : ''}">
                         <i class="fa-solid fa-star"></i>

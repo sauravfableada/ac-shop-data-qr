@@ -154,6 +154,7 @@ window.AcUnitList = {
                             
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            ${window.appUser && window.appUser.roles && window.appUser.roles[0].name === 'admin' ? `
                             <button onclick="window.AcUnitList.exportExcel()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                                 <i class="fa-solid fa-file-excel"></i> Excel
                             </button>
@@ -169,6 +170,7 @@ window.AcUnitList = {
                             <button id="printBulkQrBtn" onclick="window.AcUnitList.openBulkPrintModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-print"></i> Print All / Range QR
                             </button>
+                            ` : ''}
                             <button class="hide-on-mobile" onclick="window.router.navigate('/scanner')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: transparent; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
                                 <i class="fa-solid ${codeIcon}"></i> Scan ${codeType === 'barcode' ? 'Barcode' : 'QR'}
                             </button>

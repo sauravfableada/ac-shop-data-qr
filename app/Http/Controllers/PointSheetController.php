@@ -19,6 +19,7 @@ class PointSheetController extends Controller
             ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('sheet_date', [$fromDate, $toDate]))
             ->get();
 
+        $map = [];
         $manualKeys = [];
         foreach ($manual as $m) {
             $k = "{$m->sheet_date}_{$m->master_id}_{$m->user_id}";

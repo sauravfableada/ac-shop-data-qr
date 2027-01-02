@@ -127,12 +127,14 @@ window.CustomerList = {
                             
                         </div>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            ${window.appUser && window.appUser.roles && window.appUser.roles[0].name === 'admin' ? `
                             <button onclick="window.CustomerList.exportExcel()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                                 <i class="fa-solid fa-file-excel"></i> Excel
                             </button>
                             <button onclick="window.CustomerList.exportPDF()" style="padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                                 <i class="fa-solid fa-file-pdf"></i> PDF
                             </button>
+                            ` : ''}
                             <button onclick="window.router.navigate('/customers/add')" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #ff9f43; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;">
                                 <i class="fa-solid fa-plus"></i> Customer
                             </button>
