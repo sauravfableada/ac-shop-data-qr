@@ -428,7 +428,7 @@ window.PointSheet = {
                         </div>
                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                             <button id="psBackBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;"><i class="fa-solid fa-arrow-left"></i> Back</button>
-                            ${!canEdit ? `
+                            ${!canEdit && is_admin ? `
                             <button id="psFormExcelBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer;"><i class="fa-solid fa-file-excel"></i> Excel</button>
                             <button id="psFormPdfBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer;"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                             ` : ''}

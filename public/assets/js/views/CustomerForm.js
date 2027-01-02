@@ -150,7 +150,7 @@ window.CustomerForm = {
                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <label style="font-weight: 500; font-size: 14px; color: #334155;">AC Type</label>
-                                    <button type="button" onclick="window.CustomerForm.openMasterModal('ac_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
+                                    ${(window.api?.getUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" onclick="window.CustomerForm.openMasterModal('ac_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>` : ''}
                                 </div>
                                 <select id="macAcType" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="">Select Type</option>
@@ -159,7 +159,7 @@ window.CustomerForm = {
                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <label style="font-weight: 500; font-size: 14px; color: #334155;">Inverter Type</label>
-                                    <button type="button" onclick="window.CustomerForm.openMasterModal('inverter_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
+                                    ${(window.api?.getUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" onclick="window.CustomerForm.openMasterModal('inverter_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>` : ''}
                                 </div>
                                 <select id="macInverterType" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="">Select</option>
@@ -240,7 +240,7 @@ window.CustomerForm = {
                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <label style="font-weight: 500; font-size: 14px; color: #334155;">Service Type <span style="color: red;">*</span></label>
-                                    <button type="button" onclick="window.CustomerForm.openMasterModal('service_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
+                                    ${(window.api?.getUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" onclick="window.CustomerForm.openMasterModal('service_type')" style="background: var(--primary); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>` : ''}
                                 </div>
                                 <select id="msvServiceType" required style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                                     <option value="">Select Service Type</option>
