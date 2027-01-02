@@ -129,42 +129,40 @@ class PointSheetController extends Controller
 
         $entries = $this->getMergedEntries($repairTypes, $date, $date, $onlyUserId);
 
-        if (!$isAdmin) {
-            $threePtIds = $repairTypes->filter(fn ($rt) => (int) ($rt->points ?? 0) === 3)->pluck('id')->all();
-            if (!empty($threePtIds)) {
-                $breakdownId = 900100;
-                $addedBreakdown = false;
-                $groupedTypes = collect();
-                foreach ($repairTypes as $rt) {
-                    if (in_array($rt->id, $threePtIds)) {
-                        if (!$addedBreakdown) {
-                            $groupedTypes->push((object) ['id' => $breakdownId, 'name' => 'Breakdown Call', 'points' => 3]);
-                            $addedBreakdown = true;
-                        }
-                    } else {
-                        $groupedTypes->push($rt);
+        $threePtIds = $repairTypes->filter(fn ($rt) => (int) ($rt->points ?? 0) === 3)->pluck('id')->all();
+        if (!empty($threePtIds)) {
+            $breakdownId = 900100;
+            $addedBreakdown = false;
+            $groupedTypes = collect();
+            foreach ($repairTypes as $rt) {
+                if (in_array($rt->id, $threePtIds)) {
+                    if (!$addedBreakdown) {
+                        $groupedTypes->push((object) ['id' => $breakdownId, 'name' => 'Breakdown Call', 'points' => 3]);
+                        $addedBreakdown = true;
                     }
+                } else {
+                    $groupedTypes->push($rt);
                 }
-                $repairTypes = $groupedTypes->values();
-
-                $groupedEntries = [];
-                foreach ($entries as $e) {
-                    $mId = in_array($e->master_id, $threePtIds) ? $breakdownId : $e->master_id;
-                    $gKey = "{$e->sheet_date}_{$mId}_{$e->user_id}";
-                    if (!isset($groupedEntries[$gKey])) {
-                        $groupedEntries[$gKey] = (object) [
-                            'sheet_date' => $e->sheet_date,
-                            'master_id' => $mId,
-                            'user_id' => $e->user_id,
-                            'points' => $e->points,
-                            'is_absent' => $e->is_absent,
-                        ];
-                    } else {
-                        $groupedEntries[$gKey]->points = (int) ($groupedEntries[$gKey]->points ?? 0) + (int) ($e->points ?? 0);
-                    }
-                }
-                $entries = collect(array_values($groupedEntries));
             }
+            $repairTypes = $groupedTypes->values();
+
+            $groupedEntries = [];
+            foreach ($entries as $e) {
+                $mId = in_array($e->master_id, $threePtIds) ? $breakdownId : $e->master_id;
+                $gKey = "{$e->sheet_date}_{$mId}_{$e->user_id}";
+                if (!isset($groupedEntries[$gKey])) {
+                    $groupedEntries[$gKey] = (object) [
+                        'sheet_date' => $e->sheet_date,
+                        'master_id' => $mId,
+                        'user_id' => $e->user_id,
+                        'points' => $e->points,
+                        'is_absent' => $e->is_absent,
+                    ];
+                } else {
+                    $groupedEntries[$gKey]->points = (int) ($groupedEntries[$gKey]->points ?? 0) + (int) ($e->points ?? 0);
+                }
+            }
+            $entries = collect(array_values($groupedEntries));
         }
 
         // Monthly summary per engineer
