@@ -128,7 +128,7 @@ window.AcUnitForm = {
                     <div class="form-group ac-type-field" style="display: flex; flex-direction: column; gap: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <label style="font-weight: 500; font-size: 14px; color: #334155;"><i class="fa-solid fa-snowflake" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>AC Type <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                            <button type="button" onclick="window.AcUnitForm.openMasterModal('ac_type')" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
+                            ${(window.api?.getUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" onclick="window.AcUnitForm.openMasterModal('ac_type')" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>` : ''}
                         </div>
                         <select name="ac_type" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             <option value="">Select Type</option>
@@ -139,7 +139,7 @@ window.AcUnitForm = {
                     <div class="form-group ac-type-field" style="display: flex; flex-direction: column; gap: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <label style="font-weight: 500; font-size: 14px; color: #334155;"><i class="fa-solid fa-bolt" aria-hidden="true" style="color:#64748b;margin-right:6px;width:14px;text-align:center;"></i>Inverter Type <span style="font-size: 12px; font-weight: 700; color: #374151;">(Optional)</span></label>
-                            <button type="button" onclick="window.AcUnitForm.openMasterModal('inverter_type')" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>
+                            ${(window.api?.getUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" onclick="window.AcUnitForm.openMasterModal('inverter_type')" style="background: #0f172a; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add New</button>` : ''}
                         </div>
                         <select name="inverter_type" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;">
                             <option value="">Select</option>

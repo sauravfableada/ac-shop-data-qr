@@ -86,9 +86,9 @@ window.PointSheet = {
                                 <p style="color: #64748b; font-size: 13px;">${is_admin ? 'Date-wise engineer point sheets and monthly ratings.' : 'View your date-wise points and monthly rating (Read-only).'}</p>
                             </div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                                <button id="psListExcelBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer;"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                                ${is_admin ? `<button id="psListExcelBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #16a34a; color: white; cursor: pointer;"><i class="fa-solid fa-file-excel"></i> Excel</button>
                                 <button id="psListPdfBtn" style="padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #dc2626; color: white; cursor: pointer;"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-                                ${is_admin ? `<button id="addPointSheetBtn" style="padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #ff9f43; color: white; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add Point Sheet</button>` : ''}
+                                <button id="addPointSheetBtn" style="padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; background: #ff9f43; color: white; cursor: pointer;"><i class="fa-solid fa-plus"></i> Add Point Sheet</button>` : ''}
                             </div>
                         </div>
 
