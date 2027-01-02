@@ -795,8 +795,9 @@ window.ServiceForm = {
             el.innerText = '';
         });
 
-        // --- SweetAlert Signature ---
-        const result = await Swal.fire({
+        // --- SweetAlert Signature (only on Add, preserve original signature & feedback on Edit) ---
+        if (!isEdit) {
+            const result = await Swal.fire({
             title: 'Customer Approval',
             html: `
                 <div style="text-align: left; margin-top: 10px;">
@@ -919,11 +920,12 @@ window.ServiceForm = {
             }
         });
 
-        if (!result.isConfirmed) return;
+            if (!result.isConfirmed) return;
 
-        data.is_approved = result.value.isApproved ? 1 : 0;
-        data.customer_signature = result.value.signature;
-        data.customer_feedback = result.value.feedback;
+            data.is_approved = result.value.isApproved ? 1 : 0;
+            data.customer_signature = result.value.signature;
+            data.customer_feedback = result.value.feedback;
+        }
 
         const btn = form.querySelector('button[type="submit"]');
         if (btn) {
