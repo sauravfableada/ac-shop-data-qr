@@ -63,7 +63,7 @@ class UpdateServiceRequest extends FormRequest
             'ac_unit_ids.*' => 'integer|exists:ac_units,id',
             'assign_staff' => 'nullable|exists:users,id',
             'service_date' => 'required|date',
-            'service_type' => 'required|string|max:100',
+            'service_type' => 'required|string|max:1000',
             'complaint' => 'nullable|string',
             'diagnosis' => 'nullable|string',
             'work_performed' => 'nullable|string',
